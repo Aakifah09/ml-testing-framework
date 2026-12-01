@@ -14,6 +14,9 @@ from typing import Any, Callable, Union
 from mltest.programs import subjects
 
 
+_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 _-.,!@#"
+
+
 @dataclass(frozen=True)
 class IntParam:
     name: str
@@ -22,6 +25,53 @@ class IntParam:
 
     def sample(self, rng: random.Random) -> int:
         return rng.randint(self.low, self.high)
+
+    def describe(self) -> str:
+        return f"{self.name}: int in [{self.low}, {self.high}]"
+
+
+@dataclass(frozen=True)
+class FloatParam:
+    name: str
+    low: float
+    high: float
+
+    def sample(self, rng: random.Random) -> float:
+        return round(rng.uniform(self.low, self.high), 2)
+
+    def describe(self) -> str:
+        return f"{self.name}: float in [{self.low}, {self.high}]"
+
+
+@dataclass(frozen=True)
+class BoolParam:
+    name: str
+
+    def sample(self, rng: random.Random) -> bool:
+        return rng.random() < 0.5
+
+    def describe(self) -> str:
+        return f"{self.name}: bool"
+
+
+@dataclass(frozen=True)
+class StrParam:
+    """A string; ``literals`` are strings mined from the code (compared against this parameter)."""
+
+    name: str
+    min_len: int = 0
+    max_len: int = 8
+    literals: tuple[str, ...] = ()
+    alphabet: str = _ALPHABET
+
+    def sample(self, rng: random.Random) -> str:
+        if self.literals and rng.random() < 0.25:
+            return rng.choice(self.literals)
+        return "".join(rng.choice(self.alphabet) for _ in range(rng.randint(self.min_len, self.max_len)))
+
+    def describe(self) -> str:
+        extra = f", literals {list(self.literals)}" if self.literals else ""
+        return f"{self.name}: str of length {self.min_len}-{self.max_len}{extra}"
 
 
 @dataclass(frozen=True)
@@ -35,8 +85,33 @@ class IntListParam:
     def sample(self, rng: random.Random) -> list[int]:
         return [rng.randint(self.low, self.high) for _ in range(rng.randint(self.min_len, self.max_len))]
 
+    @property
+    def element(self) -> "IntParam":
+        return IntParam(f"{self.name}[i]", self.low, self.high)
 
-Param = Union[IntParam, IntListParam]
+    def describe(self) -> str:
+        return f"{self.name}: list of {self.min_len}-{self.max_len} ints in [{self.low}, {self.high}]"
+
+
+@dataclass(frozen=True)
+class ListParam:
+    """A list whose elements are drawn from another parameter type (int, float, str or bool)."""
+
+    name: str
+    element: Any
+    min_len: int = 0
+    max_len: int = 8
+
+    def sample(self, rng: random.Random) -> list:
+        return [self.element.sample(rng) for _ in range(rng.randint(self.min_len, self.max_len))]
+
+    def describe(self) -> str:
+        return f"{self.name}: list of {self.min_len}-{self.max_len} x ({self.element.describe().split(': ', 1)[1]})"
+
+
+Param = Union[IntParam, FloatParam, BoolParam, StrParam, IntListParam, ListParam]
+NUMERIC_PARAMS = (IntParam, FloatParam)
+LIST_PARAMS = (IntListParam, ListParam)
 
 
 @dataclass(frozen=True)
@@ -66,6 +141,17 @@ class ProgramSpec:
     relations: tuple[MetamorphicRelation, ...] = ()
     description: str = ""
     metadata: dict[str, Any] = field(default_factory=dict)
+    #: "python" or "picolisp"; external programs also record their source file in ``metadata["path"]``
+    language: str = "python"
+
+    @property
+    def call_name(self) -> str:
+        """Name of the function as written in the source code."""
+        return self.metadata.get("func_name") or getattr(self.func, "__name__", self.name)
+
+    @property
+    def external(self) -> bool:
+        return "path" in self.metadata
 
     def sample_inputs(self, rng: random.Random) -> tuple:
         return tuple(p.sample(rng) for p in self.params)
@@ -173,4 +259,5 @@ def get_program(name: str) -> ProgramSpec:
     try:
         return PROGRAMS[name]
     except KeyError:
-        raise ValueError(f"Unknown program '{name}'. Available: {', '.join(PROGRAMS)}") from None
+        raise ValueError(f"Unknown program '{name}'. Available: {', '.join(PROGRAMS)}, "
+                         "or a path to a .py / .l source file or folder") from None

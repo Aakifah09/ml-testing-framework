@@ -3,8 +3,11 @@
 An oracle sees an input and the output a (possibly faulty) program version
 produced, and must decide PASS or FAIL *without* the expected output:
 
-* ``rule``        - partial correctness properties from the specification
+* ``rule``        - partial correctness properties from the specification; for
+                    external programs without a spec, rules mined from the
+                    reference version (likely invariants + equivalence-class rules)
 * ``metamorphic`` - re-runs the program on transformed inputs and checks relations
+                    (written in the spec, or inferred automatically)
 * ``ml``          - a classifier (from ModelFactory) trained on labelled executions
 * ``hybrid``      - Ensemble of the above, combined by voting
 
@@ -23,7 +26,8 @@ from mltest.core.config import ModelManager
 from mltest.core.factory import ModelFactory, OracleStrategyFactory
 from mltest.models.ensemble import majority_vote
 from mltest.programs.adapter import ProgramAdapter
-from mltest.programs.encoding import OutputEncoder, encode_inputs, useful_moduli
+from mltest.programs.encoding import OutputEncoder, program_features
+from mltest.programs.invariants import ClassRule, Raised, as_outcome, infer_relations, mine_rules
 
 PASS, FAIL = "PASS", "FAIL"
 
@@ -65,14 +69,65 @@ class OracleStrategy(ABC):
         return [self.check(o) for o in observations]
 
 
+def _reference_runs(observations: Sequence[Observation]) -> dict[str, list[Observation]]:
+    """Training executions of each program's original (reference) version."""
+    runs: dict[str, list[Observation]] = defaultdict(list)
+    for obs in observations:
+        if obs.version == "original":
+            runs[obs.program].append(obs)
+    return runs
+
+
+class _InferringOracle(OracleStrategy):
+    """Uses the spec when it has entries; otherwise mines them in ``train`` (``infer``: auto | always | never)."""
+
+    def __init__(self, seed: int = 42, infer: str = "auto", **_: Any) -> None:
+        super().__init__(seed)
+        if infer not in ("auto", "always", "never"):
+            raise ValueError("infer must be 'auto', 'always' or 'never'")
+        self.infer = infer
+        self.inferred: dict[str, list] = {}
+
+    def _written(self, obs: Observation) -> tuple:
+        raise NotImplementedError
+
+    def _mine(self, adapter: ProgramAdapter, runs: list[Observation]) -> list:
+        raise NotImplementedError
+
+    def train(self, observations: Sequence[Observation]) -> "OracleStrategy":
+        if self.infer == "never":
+            return self
+        for program, runs in _reference_runs(observations).items():
+            if self.infer == "always" or not self._written(runs[0]):
+                self.inferred[program] = self._mine(runs[0].adapter, runs)
+        return self
+
+    def properties(self, obs: Observation) -> tuple:
+        written = tuple(self._written(obs))
+        if obs.program in self.inferred:
+            return (written if self.infer == "always" else ()) + tuple(self.inferred[obs.program])
+        return written
+
+
 @OracleStrategyFactory.register("rule")
-class RuleBasedOracle(OracleStrategy):
+class RuleBasedOracle(_InferringOracle):
     name = "rule"
+
+    def _written(self, obs: Observation) -> tuple:
+        return obs.adapter.spec.rules
+
+    def _mine(self, adapter: ProgramAdapter, runs: list[Observation]) -> list:
+        return mine_rules(adapter, [(o.inputs, as_outcome(o.output, o.error)) for o in runs])
 
     def check(self, obs: Observation) -> Verdict:
         if obs.error is not None:
+            # a mined class rule may say this exception is the reference behaviour (e.g. invalid input)
+            raised = Raised(obs.error)
+            for rule in self.inferred.get(obs.program, ()):
+                if isinstance(rule, ClassRule) and rule.expected == repr(raised) and rule.contains(tuple(obs.inputs)):
+                    return Verdict(PASS, f"expected exception: {rule.name}")
             return Verdict(FAIL, f"crash: {obs.error}")
-        for rule in obs.adapter.spec.rules:
+        for rule in self.properties(obs):
             try:
                 holds = bool(rule.check(obs.inputs, obs.output))
             except Exception:
@@ -83,13 +138,19 @@ class RuleBasedOracle(OracleStrategy):
 
 
 @OracleStrategyFactory.register("metamorphic")
-class MetamorphicOracle(OracleStrategy):
+class MetamorphicOracle(_InferringOracle):
     name = "metamorphic"
+
+    def _written(self, obs: Observation) -> tuple:
+        return obs.adapter.spec.relations
+
+    def _mine(self, adapter: ProgramAdapter, runs: list[Observation]) -> list:
+        return infer_relations(adapter, [o.inputs for o in runs])
 
     def check(self, obs: Observation) -> Verdict:
         if obs.error is not None:
             return Verdict(FAIL, f"crash: {obs.error}")
-        for relation in obs.adapter.spec.relations:
+        for relation in self.properties(obs):
             if not relation.applies(obs.inputs):
                 continue
             follow_up = obs.adapter.run(relation.transform(obs.inputs))
@@ -118,8 +179,7 @@ class MLOracle(OracleStrategy):
         self._constant: dict[str, str] = {}
 
     def _features(self, obs: Observation) -> list[float]:
-        moduli = useful_moduli(obs.adapter.constants)
-        return (encode_inputs(obs.adapter.params, obs.inputs, moduli)
+        return (program_features(obs.adapter, obs.inputs)
                 + self._encoders[obs.program].transform(obs.inputs, obs.output, obs.error))
 
     def train(self, observations: Sequence[Observation]) -> "MLOracle":

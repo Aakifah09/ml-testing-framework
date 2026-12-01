@@ -1,0 +1,571 @@
+1
+00:00:00,750 --> 00:00:04,704
+Hello, and welcome to the demo of my project.
+
+2
+00:00:05,156 --> 00:00:13,814
+The title is: Implementation of Software Design Patterns for Machine Learning Applications in Automated Software Testing.
+
+3
+00:00:14,203 --> 00:00:23,656
+In this video I explain what the project does and why, the important technical words in simple language, and the seven design patterns.
+
+4
+00:00:24,031 --> 00:00:29,145
+Then I test eight different documents, live, in the web app.
+
+5
+00:00:29,937 --> 00:00:33,531
+First, why do we need this project?
+
+6
+00:00:33,906 --> 00:00:39,635
+Testing means trying inputs on a program and checking whether the outputs are correct.
+
+7
+00:00:40,015 --> 00:00:45,449
+Doing this by hand is slow, and people easily miss important cases.
+
+8
+00:00:46,047 --> 00:00:57,425
+Machine learning can help, but most research tools need a specification first: a person has to write down the valid inputs and the correct answers for every program.
+
+9
+00:00:58,047 --> 00:01:10,790
+For a student's assignment, or code inside a lab manual, nobody writes that. And that code is often inside a PDF or Word file, and not always in Python.
+
+10
+00:01:11,422 --> 00:01:20,650
+So my goal was simple: give the app any code, even inside a document, and let it test that code completely by itself.
+
+11
+00:01:21,922 --> 00:01:26,736
+The app does three jobs, and each one uses machine learning.
+
+12
+00:01:27,203 --> 00:01:32,972
+Job one is test generation: it creates good test inputs automatically.
+
+13
+00:01:33,422 --> 00:01:40,295
+Job two is defect prediction: it estimates which functions are most likely to contain bugs.
+
+14
+00:01:40,750 --> 00:01:50,178
+Job three is test oracles: it builds judges that decide whether an output is right or wrong, even when nobody told it the right answer.
+
+15
+00:01:51,265 --> 00:01:55,019
+Here is how it works, step by step.
+
+16
+00:01:55,390 --> 00:02:03,013
+First it finds the code inside the document and repairs it, for example curly quotes and lost spaces.
+
+17
+00:02:03,406 --> 00:02:10,044
+Then it reads the code like a detective, to work out what kind of inputs each function takes.
+
+18
+00:02:10,453 --> 00:02:17,856
+Then it plants small fake bugs in copies of the code, and creates tests to see which fake bugs they catch.
+
+19
+00:02:18,234 --> 00:02:25,377
+Finally it ranks the risky functions, builds the judges, and shows everything on the web page.
+
+20
+00:02:25,890 --> 00:02:38,328
+Inside, every module follows the same five steps: load, preprocess, execute, evaluate and report. We call this the pipeline.
+
+21
+00:02:39,375 --> 00:02:43,924
+Now, the important words, in simple language.
+
+22
+00:02:44,422 --> 00:02:51,945
+A specification is a written description of how a program should behave. Our app does not need one.
+
+23
+00:02:52,547 --> 00:03:01,415
+A test case is one input together with the output we expect. For example, grade of 95 should give A.
+
+24
+00:03:01,828 --> 00:03:05,752
+And a test suite is simply a group of test cases.
+
+25
+00:03:08,000 --> 00:03:13,584
+How do we know if our tests are any good? We plant fake bugs.
+
+26
+00:03:14,078 --> 00:03:24,726
+A mutant is a copy of the code with one small change. For example, score greater or equal to 90 becomes greater or equal to 91.
+
+27
+00:03:25,515 --> 00:03:32,288
+If a test gives a different answer on the mutant, we say the test killed it: the bug was caught.
+
+28
+00:03:32,687 --> 00:03:40,295
+The mutation score is the share of fake bugs that were caught. A score of 1 means 100 percent.
+
+29
+00:03:41,656 --> 00:03:48,135
+Sometimes a change makes no difference at all. This is called an equivalent mutant.
+
+30
+00:03:48,718 --> 00:03:59,296
+For example, in a maximum function, changing a greater or equal to b, into a greater than b, gives the same answer when a and b are equal.
+
+31
+00:03:59,765 --> 00:04:08,743
+No test can ever catch such a change, so the mutation score can stay below 100 percent even when the tests are perfect.
+
+32
+00:04:09,625 --> 00:04:14,344
+Equivalence classes are groups of inputs that behave the same way.
+
+33
+00:04:14,797 --> 00:04:22,585
+For a grade function, every score from 80 to 89 gives B, so one test from that group is enough.
+
+34
+00:04:23,000 --> 00:04:31,303
+But bugs like to hide at the edges, so we also test the boundaries: 89, 90 and 91.
+
+35
+00:04:31,687 --> 00:04:37,395
+Our app finds these groups automatically, from the numbers that appear in the code.
+
+36
+00:04:38,406 --> 00:04:43,110
+Coverage tells us how much of the code the tests actually ran.
+
+37
+00:04:43,515 --> 00:04:52,923
+Line coverage counts lines. Branch coverage counts both directions of every if statement: the true side and the false side.
+
+38
+00:04:53,328 --> 00:05:00,036
+100 percent branch coverage means every decision in the code was tried both ways.
+
+39
+00:05:01,031 --> 00:05:06,750
+The app has four ways, or strategies, to choose test inputs.
+
+40
+00:05:07,265 --> 00:05:13,419
+Random throws inputs blindly, like darts, and keeps all 200.
+
+41
+00:05:14,015 --> 00:05:22,358
+ECP, which means equivalence class partitioning, takes one input from each group, plus the edges.
+
+42
+00:05:22,843 --> 00:05:28,642
+Search keeps only inputs that do something new, and tweaks them to find more.
+
+43
+00:05:29,406 --> 00:05:38,949
+And ML-guided uses a small decision tree that predicts which path an input will take, and picks inputs that lead to rare or uncertain paths.
+
+44
+00:05:39,812 --> 00:05:43,821
+Two settings you will see in the app are the seed and the budget.
+
+45
+00:05:44,312 --> 00:05:52,610
+The seed is the starting number for the random number generator. Computers make their random choices from a starting number.
+
+46
+00:05:53,015 --> 00:06:06,208
+If we use the same seed, we get exactly the same random choices, and exactly the same results, every time. It is like shuffling a pack of cards in exactly the same way.
+
+47
+00:06:06,750 --> 00:06:14,108
+Our default seed is 42. It could be any number; what matters is that it stays the same.
+
+48
+00:06:14,500 --> 00:06:22,358
+The budget is the maximum number of times each strategy may run each function. The default is 200.
+
+49
+00:06:23,187 --> 00:06:28,011
+An oracle is a judge that decides whether an output is right or wrong.
+
+50
+00:06:28,406 --> 00:06:37,959
+The rule oracle learns rules from the code's behaviour, such as: if the input is negative, factorial always raises an error.
+
+51
+00:06:38,390 --> 00:06:49,418
+The metamorphic oracle checks relationships between two runs. For example, swapping the two inputs of a maximum function should give the same answer.
+
+52
+00:06:49,875 --> 00:06:58,453
+The ML oracle learns from examples what correct and wrong outputs look like, and the hybrid oracle lets all three vote together.
+
+53
+00:06:59,422 --> 00:07:10,775
+Defect prediction gives each function a risk score, based on how big and how complicated it is. These measurements are called McCabe and Halstead metrics.
+
+54
+00:07:11,156 --> 00:07:17,155
+To measure the judges and the models, we use precision, recall and F1.
+
+55
+00:07:17,531 --> 00:07:28,064
+Precision asks: when it said bug, how often was it right? Recall asks: of all the real bugs, how many did it find?
+
+56
+00:07:28,562 --> 00:07:34,956
+F1 combines both into one number between 0 and 1. Higher is better.
+
+57
+00:07:35,937 --> 00:07:44,590
+Now the design patterns. A design pattern is a proven way to organise code, like a standard building plan.
+
+58
+00:07:45,031 --> 00:07:55,549
+We used seven of them, so that every part of the app can be replaced or extended without breaking the rest. This diagram shows how they connect.
+
+59
+00:07:56,547 --> 00:08:05,510
+One: Singleton. Think of a school that has only one official timetable, and everyone reads the same copy.
+
+60
+00:08:05,922 --> 00:08:13,120
+In our app there is only one settings object, so every part uses the same settings and the same seed.
+
+61
+00:08:14,000 --> 00:08:23,093
+Two: Factory. At a restaurant you just say: one pizza. You don't build the oven yourself.
+
+62
+00:08:23,672 --> 00:08:36,275
+In our app, code asks for an object by name, like SVM or random forest, and the factory creates it. Adding a new model means registering one new class.
+
+63
+00:08:37,078 --> 00:08:46,106
+Three: Strategy. Going to college by bus, car or bike: different methods, same goal.
+
+64
+00:08:46,625 --> 00:08:55,348
+Our four test methods all share one button called generate, and the four judges share one too, so they can be swapped freely.
+
+65
+00:08:56,343 --> 00:09:03,951
+Four: Decorator. Like gift wrapping: you add something around the gift without changing it.
+
+66
+00:09:04,406 --> 00:09:10,885
+Every pipeline step is wrapped with a timer and a logger, without changing the step itself.
+
+67
+00:09:11,781 --> 00:09:20,854
+Five: Observer. Like YouTube subscribers: the channel posts once, and everyone gets notified.
+
+68
+00:09:21,281 --> 00:09:31,749
+The pipeline announces each step, and the screen, the log file and the report all listen. The live log you will see in the demo comes from this.
+
+69
+00:09:32,672 --> 00:09:37,801
+Six: Adapter. Like a travel plug adapter.
+
+70
+00:09:38,234 --> 00:09:46,492
+Python and PicoLisp code are made to look the same to the rest of the app, and so are different machine learning libraries.
+
+71
+00:09:46,890 --> 00:09:55,058
+Because of this, a whole new language, PicoLisp, was added with zero changes to the rest of the code.
+
+72
+00:09:55,953 --> 00:10:02,042
+Seven: Ensemble. Like a panel of judges instead of just one.
+
+73
+00:10:02,437 --> 00:10:09,560
+Several models vote together on defect risk, and the three oracles vote together in the hybrid judge.
+
+74
+00:10:12,400 --> 00:10:21,363
+Now let's see the app. This is the web page, running on my laptop at localhost, port 8501.
+
+75
+00:10:21,729 --> 00:10:29,412
+It has three steps from top to bottom: choose the code, see the code that was found, and test it.
+
+76
+00:10:29,838 --> 00:10:32,222
+On the left are the settings.
+
+77
+00:10:32,635 --> 00:10:39,724
+Here we choose which jobs to run: test generation, defect prediction and test oracles.
+
+78
+00:10:40,104 --> 00:10:46,362
+Here are the four test strategies, and below them the four judges, or oracles.
+
+79
+00:10:46,775 --> 00:10:52,129
+This slider is the budget: 200 runs per function and strategy.
+
+80
+00:10:52,510 --> 00:10:57,919
+And this is the seed, 42, so that the results are repeatable.
+
+81
+00:10:58,291 --> 00:11:03,880
+We keep the defaults, and test eight documents, one after another.
+
+82
+00:11:05,760 --> 00:11:13,868
+Test one: a scanned PDF. It contains only a picture of code, with no real text.
+
+83
+00:11:15,166 --> 00:11:24,149
+The app says there is no text in the PDF, and that it needs OCR first, which means turning the picture into text.
+
+84
+00:11:24,510 --> 00:11:29,584
+It stops here, so nobody can start a test run with no code.
+
+85
+00:11:31,588 --> 00:11:37,017
+Test two: a Word file with meeting notes, and no code at all.
+
+86
+00:11:37,385 --> 00:11:45,953
+Again the app clearly says that no Python or PicoLisp code was found. Both bad inputs are handled safely.
+
+87
+00:11:49,072 --> 00:11:58,610
+Test three: a PDF lab manual. It has page headers, page numbers, and line numbers printed in front of the code.
+
+88
+00:11:59,682 --> 00:12:04,896
+The app found three programs. Let's open the first one.
+
+89
+00:12:05,260 --> 00:12:12,483
+The line numbers and headers are gone, and the indentation was rebuilt from the position of the text on the page.
+
+90
+00:12:15,572 --> 00:12:18,231
+Now I press Run tests.
+
+91
+00:12:18,588 --> 00:12:24,562
+The app starts the testing engine as a separate program, and shows its log live.
+
+92
+00:12:24,932 --> 00:12:32,025
+Behind the scenes, the settings singleton is filled in, and the factory creates the three modules.
+
+93
+00:12:32,385 --> 00:12:41,508
+Each module runs its five steps, wrapped by the timing and logging decorators, while observers print every step to this log.
+
+94
+00:12:41,947 --> 00:12:49,530
+First it works out the inputs and plants the fake bugs. Then the four strategies create tests.
+
+95
+00:12:49,900 --> 00:12:56,288
+Then the defect models score the functions, and finally the four judges are trained and tested.
+
+96
+00:13:01,166 --> 00:13:14,094
+Done. At the top are five headline numbers: functions tested, the best mutation score, kinds of crash, the riskiest function, and the best judge.
+
+97
+00:13:16,572 --> 00:13:25,975
+In the Tests tab, the left chart shows the mutation score of each strategy, and the right chart shows how many tests each one needed.
+
+98
+00:13:26,338 --> 00:13:33,361
+Random used 200 tests, while the smart strategies needed only around 10 to 15.
+
+99
+00:13:34,885 --> 00:13:52,182
+This table shows the most interesting case. For bmi category, 200 random tests caught only 62 percent of the fake bugs, while 13 ECP tests caught all of them, because ECP tests the boundaries.
+
+100
+00:13:53,682 --> 00:14:02,475
+The app also writes real test files that anyone can run with pytest. Here is one, and it can be downloaded.
+
+101
+00:14:05,182 --> 00:14:11,671
+Now the Debugging tab. The first table shows inputs that made the code crash.
+
+102
+00:14:12,041 --> 00:14:22,744
+Here, discount raises a value error when the percentage is negative. That is intended: it rejects invalid input, so it is not a bug.
+
+103
+00:14:24,088 --> 00:14:28,142
+The second table shows fake bugs that no test caught.
+
+104
+00:14:28,525 --> 00:14:40,612
+For bmi category, less than 18.5 changed to less than or equal survives, because a decimal number landing exactly on the boundary is extremely unlikely.
+
+105
+00:14:43,244 --> 00:14:52,327
+The Defect risk tab ranks the functions. bmi category is the riskiest, because it has the most decisions.
+
+106
+00:14:55,104 --> 00:15:06,202
+The Oracles tab shows how well each judge did on fake bugs it had never seen. Here the rule oracle is best, with an F1 of 0.86.
+
+107
+00:15:09,010 --> 00:15:16,663
+And the Files tab lets us download everything as one zip file, read the summary, and see the full log.
+
+108
+00:15:19,291 --> 00:15:24,580
+Test four: a student's Word assignment, with four functions.
+
+109
+00:15:25,588 --> 00:15:34,746
+Word had changed the quotes into curly quotes, and one function was inside a table. Here it is, already repaired.
+
+110
+00:15:37,885 --> 00:15:39,609
+Let's run it.
+
+111
+00:15:39,979 --> 00:15:51,432
+This time, watch what the app finds in the student's code. It does not only measure the tests; it also records every input that makes the code crash.
+
+112
+00:16:02,229 --> 00:16:07,698
+It found two kinds of crash. Let's open the Debugging tab.
+
+113
+00:16:10,291 --> 00:16:17,229
+These are real bugs. average crashes with division by zero when the list of marks is empty.
+
+114
+00:16:17,588 --> 00:16:24,766
+And percentage crashes when the maximum mark is zero. The student should handle both cases.
+
+115
+00:16:26,151 --> 00:16:32,205
+Below that: every fake bug was caught, and every line and branch was reached.
+
+116
+00:16:34,651 --> 00:16:42,950
+Test five: a Markdown tutorial, with Python, PicoLisp, and also a C program.
+
+117
+00:16:43,323 --> 00:16:55,006
+The app found two Python functions and one PicoLisp function. It skipped the C code with a clear message, because it only tests Python and PicoLisp.
+
+118
+00:16:57,901 --> 00:17:05,874
+Running it now. Both languages go through exactly the same pipeline, thanks to the adapter pattern.
+
+119
+00:17:06,244 --> 00:17:18,956
+The PicoLisp code runs on our own PicoLisp interpreter, written in Python, which records the same information as the Python tracer: lines, branches and comparisons.
+
+120
+00:17:31,088 --> 00:17:39,821
+In Debugging, one fake bug survived, in the PicoLisp max list function: greater than became greater or equal.
+
+121
+00:17:40,197 --> 00:17:51,505
+This is an equivalent mutant. When two numbers are equal, keeping either one gives the same maximum, so no test could ever catch it, and that is fine.
+
+122
+00:17:53,916 --> 00:18:00,670
+Test six: a Jupyter notebook with two functions, fibonacci and armstrong number.
+
+123
+00:18:03,603 --> 00:18:10,902
+Let's run it. Notebooks mix code cells with text cells; the app reads only the code.
+
+124
+00:18:21,228 --> 00:18:23,702
+Every fake bug was caught.
+
+125
+00:18:26,244 --> 00:18:33,577
+The only crash is fibonacci raising a value error for negative numbers, which the code does on purpose.
+
+126
+00:18:36,009 --> 00:18:42,438
+Test seven: a web page, in HTML, with three list functions.
+
+127
+00:18:45,291 --> 00:18:54,994
+Running it. In a web page, code sits inside special code tags; the app finds those blocks and ignores the rest.
+
+128
+00:19:05,556 --> 00:19:08,320
+Here the app found a real bug.
+
+129
+00:19:10,822 --> 00:19:19,465
+second largest crashes with an index error when the list has only one value, because then there is no second largest number.
+
+130
+00:19:21,963 --> 00:19:30,496
+And test eight: plain text exam answers, with no code markers at all, in both Python and PicoLisp.
+
+131
+00:19:33,603 --> 00:19:45,786
+Plain text is the hardest case, because nothing marks where code starts. The app recognises code by its shape, and keeps a block only if it really parses.
+
+132
+00:19:57,790 --> 00:20:08,993
+In the Tests tab, for triangle type, search and ML-guided caught 92 percent of the fake bugs, more than random did with 200 tests.
+
+133
+00:20:11,634 --> 00:20:24,012
+And in Debugging, the surviving changes are mostly equivalent. For example, factorial of 1 is 1, whether the check is greater than 1 or greater or equal to 1.
+
+134
+00:20:27,083 --> 00:20:29,187
+Let's summarise.
+
+135
+00:20:29,552 --> 00:20:38,720
+We tested eight documents. Six with code were tested completely, and the two without usable code were rejected safely.
+
+136
+00:20:39,161 --> 00:20:48,454
+The app found three real bugs, in average, percentage and second largest, without anyone telling it what the code should do.
+
+137
+00:20:48,865 --> 00:20:55,918
+The smart strategies needed far fewer tests than random testing, and caught as many bugs or more.
+
+138
+00:20:56,333 --> 00:21:09,461
+In the full project evaluation, 51 out of 56 functions passed with no specification, and the ML-guided strategy reached a mutation score of 0.946.
+
+139
+00:21:10,365 --> 00:21:14,709
+And the seven design patterns made all of this easy to extend.
+
+140
+00:21:15,099 --> 00:21:26,531
+Singleton for one shared configuration, Factory to create objects by name, Strategy for swappable methods, and Decorator to add timing and logging.
+
+141
+00:21:26,927 --> 00:21:35,765
+Observer for the live log, Adapter so that two languages look the same, and Ensemble so that models and judges can vote.
+
+142
+00:21:36,177 --> 00:21:42,405
+Even this web page was added as one new file, with zero changes to the framework.
+
+143
+00:21:43,240 --> 00:21:45,464
+Thank you for watching.

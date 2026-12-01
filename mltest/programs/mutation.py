@@ -125,8 +125,9 @@ def generate_mutants(func: Callable[..., Any]) -> list[Mutant]:
     return mutants
 
 
-def mutant_adapters(program: ProgramAdapter) -> list[tuple[Mutant, ProgramAdapter]]:
-    return [(m, program.with_function(m.func, m.id)) for m in generate_mutants(program.spec.func)]
+def mutant_adapters(program) -> list[tuple[Mutant, ProgramAdapter]]:
+    """Works for every adapter type (Python, PicoLisp ...): each knows how to mutate its own language."""
+    return program.mutants()
 
 
 def killing_test(mutant: ProgramAdapter, reference_results: Iterable[ExecutionResult]

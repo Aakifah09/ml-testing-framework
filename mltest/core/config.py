@@ -44,7 +44,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "observers": ["console", "report"],
     "test_generation": {
         "programs": ["triangle", "days_in_month", "gcd", "insertion_sort"],
-        "strategies": ["random", "search", "ml"],
+        "strategies": ["random", "equivalence", "search", "ml"],
         "budget": 200,
         "strategy_params": {"ml": {"model_type": "decision_tree"}},
         "write_pytest_files": True,

@@ -1,4 +1,9 @@
-"""Defect prediction: metrics -> preprocessing -> models -> prediction -> evaluation."""
+"""Defect prediction: metrics -> preprocessing -> models -> prediction -> evaluation.
+
+With ``score_sources`` (``--source`` on the command line) the trained models also
+score external code: McCabe/Halstead metrics are computed for every Python or
+PicoLisp function found, and each function gets a predicted defect probability.
+"""
 from __future__ import annotations
 
 import numpy as np
@@ -91,7 +96,40 @@ class DefectPredictionModule(TestingModule):
         best = records[0]
         self.say(f"best model by F1: {best['model']} (F1={best['f1']:.3f}, ROC-AUC={best['roc_auc']:.3f})")
         self._show_riskiest_modules(ctx, best["model"])
+        if self.settings.get("score_sources"):
+            self._score_external_code(ctx, best["model"])
         return ctx
+
+    def _score_external_code(self, ctx: PipelineContext, best_model: str) -> None:
+        """Predict defect-proneness of the user's own functions from their code metrics."""
+        from mltest.programs.external import load_programs
+        from mltest.programs.metrics import program_metrics
+
+        programs = load_programs(self.settings["score_sources"], self.settings.get("functions"))
+        rows = []
+        for program in programs:
+            try:
+                rows.append({"function": program.name, "language": program.language, **program_metrics(program)})
+            except Exception as exc:  # metrics are best effort; a parse problem should not stop the run
+                self.say(f"    could not measure {program.name}: {exc}")
+        if not rows:
+            self.say("no external functions to score")
+            return
+        frame = pd.DataFrame(rows)
+        scaler, names = ctx["scaler"], ctx["feature_names"]
+        known = [n for n in names if n in frame.columns]
+        X = pd.DataFrame({n: frame[n] if n in frame.columns else scaler.mean_[i] for i, n in enumerate(names)})
+        X_scaled = scaler.transform(X.to_numpy(dtype=float))
+        for run in ctx["runs"]:
+            frame[f"{run['strategy'].name}_probability"] = np.round(run["strategy"].predict_proba(X_scaled), 4)
+        ctx["external_scores"] = frame
+        column = f"{best_model}_probability"
+        self.say(f"defect risk of the {len(frame)} external functions ({best_model}; "
+                 f"{len(known)}/{len(names)} metrics computed from the code, the rest set to the training mean):")
+        limit = int(self.settings.get("show_examples", 3)) or len(frame)
+        for _, row in frame.sort_values(column, ascending=False).head(max(limit + 2, 5)).iterrows():
+            self.say(f"    {row['function']:<24} [{row['language']}] loc={row['loc']:g}, v(g)={row['v(g)']:g}, "
+                     f"operands={row['total_Opnd']:g} -> P(defect)={row[column]:.2f}")
 
     def _show_riskiest_modules(self, ctx: PipelineContext, model: str) -> None:
         """The software modules the best model considers most likely to be defective."""
@@ -120,6 +158,10 @@ class DefectPredictionModule(TestingModule):
         predictions.to_csv(predictions_path, index=False)
         artifacts = [predictions_path, write_csv(out / "metrics.csv", ctx["metrics"]),
                      write_json(out / "metrics.json", ctx["metrics"])]
+        if "external_scores" in ctx:
+            path = out / "external_code_predictions.csv"
+            ctx["external_scores"].to_csv(path, index=False)
+            artifacts.append(path)
         if self.settings.get("save_models"):
             manager = ModelManager()
             artifacts += [manager.save(k, out / "models") for k in manager.keys() if k.startswith(self.name)]

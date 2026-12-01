@@ -22,8 +22,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="module to run (repeatable); default: all")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--output", help="results folder (a run_<timestamp> subfolder is created)")
+    parser.add_argument("--source", "-s", action="append",
+                        help="external code to test: a .py / .l (PicoLisp) file, a document with code in it "
+                             "(.pdf, .docx, .txt, .md, .ipynb, .html), a folder, or file.py::function "
+                             "(repeatable); replaces the built-in programs")
+    parser.add_argument("--extract", action="store_true",
+                        help="only extract the code from the --source documents (PDF, DOCX, ...) and show it")
+    parser.add_argument("--function", "-f", type=_csv, help="only test these function names (comma separated)")
+    parser.add_argument("--spec", help="JSON file pinning parameter types/ranges of external functions")
+    parser.add_argument("--with-builtins", action="store_true", help="test the built-in programs as well as --source")
     parser.add_argument("--budget", type=int, help="test generation: executions per program and strategy")
-    parser.add_argument("--strategies", type=_csv, help="test generation strategies, e.g. random,search,ml")
+    parser.add_argument("--strategies", type=_csv,
+                        help="test generation strategies, e.g. random,equivalence,search,ml")
     parser.add_argument("--data-source", choices=("synthetic", "csv", "openml"), help="defect prediction data")
     parser.add_argument("--csv", help="defect dataset CSV (implies --data-source csv)")
     parser.add_argument("--label", help="label column of the CSV/OpenML dataset")
@@ -49,6 +59,17 @@ def configure(args: argparse.Namespace) -> AppConfig:
         config.set("seed", args.seed)
     if args.output:
         config.set("output_dir", args.output)
+    if args.source:
+        for module in ("test_generation", "test_oracle"):
+            builtins = list(config.get(f"{module}.programs") or []) if args.with_builtins else []
+            config.set(f"{module}.programs", builtins + args.source)
+        config.set("defect_prediction.score_sources", args.source)  # predict defect-proneness of that code
+    if args.function:
+        for module in ("test_generation", "test_oracle", "defect_prediction"):
+            config.set(f"{module}.functions", args.function)
+    if args.spec:
+        for module in ("test_generation", "test_oracle"):
+            config.set(f"{module}.spec_file", args.spec)
     if args.budget:
         config.set("test_generation.budget", args.budget)
     if args.strategies:
@@ -75,28 +96,53 @@ def configure(args: argparse.Namespace) -> AppConfig:
     return config
 
 
-def show_programs() -> None:
-    import inspect
+def show_programs(config: AppConfig) -> None:
+    """Print each program under test with everything the framework inferred about it."""
+    from mltest.core.factory import DataLoaderFactory
 
-    from mltest.programs.adapter import ProgramAdapter
-    from mltest.programs.catalog import PROGRAMS, IntParam
-    from mltest.programs.mutation import generate_mutants
-
-    for spec in PROGRAMS.values():
-        program = ProgramAdapter(spec)
+    settings = config.get("test_generation") or {}
+    programs = DataLoaderFactory.create("programs", names=settings.get("programs"),
+                                        functions=settings.get("functions"),
+                                        spec_file=settings.get("spec_file")).load()
+    if not programs:
+        print("No testable programs found.")
+    for program in programs:
+        spec = program.spec
         print("=" * 78)
-        print(f"{spec.name}: {spec.description}")
+        print(f"{spec.name} [{program.language}]: {spec.description}")
         print("-" * 78)
-        print(inspect.getsource(spec.func).rstrip())
+        print(program.source_code())
         print("-" * 78)
-        domains = [f"{p.name} in [{p.low}, {p.high}]" if isinstance(p, IntParam)
-                   else f"{p.name} = list of {p.min_len}-{p.max_len} ints in [{p.low}, {p.high}]" for p in spec.params]
-        print("Inputs:          " + "; ".join(domains))
+        print("Inputs:          " + "; ".join(p.describe() for p in spec.params))
         print(f"Code facts:      {len(program.static.executable_lines)} lines, "
-              f"{len(program.decision_lines)} decisions, {len(generate_mutants(spec.func))} mutants (planted bugs)")
-        print("Oracle rules:    " + ", ".join(r.name for r in spec.rules))
-        print("Metamorphic:     " + ", ".join(r.name for r in spec.relations))
+              f"{len(program.decision_lines)} decisions, {len(program.mutants())} mutants (planted bugs)")
+        classes = program.partition.classes
+        print(f"Equivalence:     {len(classes)} classes: " + ", ".join(c.id for c in classes))
+        print("Oracle rules:    " + (", ".join(r.name for r in spec.rules) or "none written (mined at run time)"))
+        print("Metamorphic:     " + (", ".join(r.name for r in spec.relations)
+                                     or "none written (inferred at run time)"))
     print("=" * 78)
+
+
+def extract_only(config: AppConfig, sources: list[str]) -> int:
+    """Show the code found in each document, where it was saved and what had to be repaired."""
+    from mltest.programs.documents import extract_programs, iter_documents
+    from mltest.programs.external import extraction_folder
+
+    documents = list(iter_documents(sources))
+    if not documents:
+        print("No documents given. Use --source with a .pdf, .docx, .txt, .md, .ipynb or .html file or folder.")
+        return 1
+    for document in documents:
+        report = extract_programs(document, extraction_folder())
+        print("=" * 78)
+        print(report.summary())
+        for program in report.programs:
+            print("-" * 78)
+            print(f"[{program.language}, page {program.page}] {program.path}")
+            print(program.code.rstrip())
+    print("=" * 78)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,8 +152,10 @@ def main(argv: list[str] | None = None) -> int:
                         OracleStrategyFactory, DecoratorFactory, ObserverFactory):
             print(f"{factory.__name__:<22} {', '.join(factory.available())}")
         return 0
+    if args.extract:
+        return extract_only(configure(args), args.source or [])
     if args.programs:
-        show_programs()
+        show_programs(configure(args))
         return 0
 
     from mltest.app import TestingFramework

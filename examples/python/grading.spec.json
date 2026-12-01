@@ -1,0 +1,9 @@
+{
+  "bmi_category": {
+    "description": "BMI category from weight (kg) and height (m)",
+    "params": {
+      "weight": {"type": "float", "low": 30, "high": 150},
+      "height": {"type": "float", "low": 1.2, "high": 2.1}
+    }
+  }
+}

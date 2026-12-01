@@ -78,7 +78,7 @@ class TestingFramework:
             if name == "test_generation" and "strategy_summary" in ctx:
                 parts.append("Average per strategy:\n\n" + markdown_table(
                     ctx["strategy_summary"],
-                    ["strategy", "tests", "line_coverage", "branch_coverage", "boundary_coverage",
+                    ["strategy", "tests", "line_coverage", "branch_coverage", "boundary_coverage", "class_coverage",
                      "mutation_score", "generation_time"],
                 ) + "\n\nPer program:\n")
             if name == "defect_prediction" and "dataset" in ctx:

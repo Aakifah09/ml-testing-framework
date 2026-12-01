@@ -1,0 +1,2857 @@
+{
+  "seed": 42,
+  "functions": [
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "function": "check_sign",
+      "inputs": "n: int in [-10, 10]",
+      "classes": 3,
+      "mutants": 6,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "function": "max_of_three",
+      "inputs": "a: int in [-10, 10]; b: int in [-10, 10]; c: int in [-10, 10]",
+      "classes": 18,
+      "mutants": 7,
+      "success": false,
+      "reasons": [
+        "mutation score 0.57"
+      ],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        },
+        "equivalence": {
+          "tests": 32,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        },
+        "search": {
+          "tests": 28,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        },
+        "ml": {
+          "tests": 28,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "function": "grade",
+      "inputs": "score: int in [-50, 150]",
+      "classes": 11,
+      "mutants": 16,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.76,
+          "class_coverage": 0.7272727272727273,
+          "mutation_score": 0.625
+        },
+        "equivalence": {
+          "tests": 20,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 20,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 18,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.92,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9375
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "function": "is_leap_year",
+      "inputs": "year: int in [-10, 801]",
+      "classes": 9,
+      "mutants": 14,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4666666666666667,
+          "class_coverage": 0.8888888888888888,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9285714285714286
+        },
+        "ml": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8571428571428571
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "function": "triangle_type",
+      "inputs": "a: int in [-10, 10]; b: int in [-10, 10]; c: int in [-10, 10]",
+      "classes": 18,
+      "mutants": 25,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 0.72
+        },
+        "equivalence": {
+          "tests": 30,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.7777777777777778,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8
+        },
+        "search": {
+          "tests": 32,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9777777777777777,
+          "class_coverage": 1.0,
+          "mutation_score": 0.84
+        },
+        "ml": {
+          "tests": 29,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9555555555555556,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "function": "fizzbuzz",
+      "inputs": "n: int in [-10, 31]",
+      "classes": 9,
+      "mutants": 12,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 25,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 25,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 25,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "function": "quadrant",
+      "inputs": "x: int in [-10, 10]; y: int in [-10, 10]",
+      "classes": 6,
+      "mutants": 19,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        },
+        "equivalence": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        },
+        "search": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        },
+        "ml": {
+          "tests": 12,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "function": "sum_list",
+      "inputs": "xs: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 2,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 57,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 55,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 51,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "function": "max_in_list",
+      "inputs": "xs: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 4,
+      "success": false,
+      "reasons": [
+        "mutation score 0.75"
+      ],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        },
+        "equivalence": {
+          "tests": 37,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        },
+        "search": {
+          "tests": 26,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        },
+        "ml": {
+          "tests": 35,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "function": "count_even",
+      "inputs": "xs: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 7,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "function": "is_sorted",
+      "inputs": "xs: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 6,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8333333333333334
+        },
+        "equivalence": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8333333333333334
+        },
+        "ml": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8333333333333334
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "function": "remove_duplicates",
+      "inputs": "xs: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 1,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "function": "linear_search",
+      "inputs": "xs: list of 0-8 x (int in [-20, 20]); target: int in [-10, 10]",
+      "classes": 11,
+      "mutants": 2,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 17,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "function": "insertion_sort",
+      "inputs": "xs: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 15,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9333333333333333
+        },
+        "equivalence": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9333333333333333
+        },
+        "search": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9333333333333333
+        },
+        "ml": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9333333333333333
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "function": "gcd",
+      "inputs": "a: int in [-10, 10]; b: int in [-10, 10]",
+      "classes": 6,
+      "mutants": 3,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 13,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 12,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "function": "factorial",
+      "inputs": "n: int in [-10, 10]",
+      "classes": 3,
+      "mutants": 9,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "function": "power",
+      "inputs": "base: int in [-10, 10]; exp: int in [-10, 10]",
+      "classes": 6,
+      "mutants": 6,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 13,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 25,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 30,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "function": "is_prime",
+      "inputs": "n: int in [-10, 12]",
+      "classes": 5,
+      "mutants": 12,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9166666666666666
+        },
+        "equivalence": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8333333333333334
+        },
+        "search": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8333333333333334
+        },
+        "ml": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8333333333333334
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "function": "sum_of_digits",
+      "inputs": "n: int in [-10, 21]",
+      "classes": 5,
+      "mutants": 9,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 12,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8888888888888888
+        },
+        "search": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8888888888888888
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "function": "fibonacci",
+      "inputs": "n: int in [-10, 10]",
+      "classes": 3,
+      "mutants": 9,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "function": "collatz_steps",
+      "inputs": "n: int in [-10, 11]",
+      "classes": 6,
+      "mutants": 19,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 14,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 14,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "function": "is_palindrome",
+      "inputs": "s: str of length 0-8",
+      "classes": 6,
+      "mutants": 2,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "function": "count_vowels",
+      "inputs": "s: str of length 0-8",
+      "classes": 6,
+      "mutants": 4,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "function": "reverse_words",
+      "inputs": "sentence: str of length 0-8",
+      "classes": 6,
+      "mutants": 0,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 0.0
+        },
+        "equivalence": {
+          "tests": 144,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "search": {
+          "tests": 155,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "ml": {
+          "tests": 160,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "function": "count_words",
+      "inputs": "sentence: str of length 0-8",
+      "classes": 6,
+      "mutants": 0,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 0.0
+        },
+        "equivalence": {
+          "tests": 7,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "search": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "ml": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "function": "is_numeric_string",
+      "inputs": "s: str of length 0-8",
+      "classes": 6,
+      "mutants": 2,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "function": "password_strength",
+      "inputs": "password: str of length 0-10",
+      "classes": 9,
+      "mutants": 4,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 0.8888888888888888,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "function": "capitalize_words",
+      "inputs": "sentence: str of length 0-8, literals [' ']",
+      "classes": 7,
+      "mutants": 3,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 0.8571428571428571,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 124,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 131,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 146,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "function": "check-sign",
+      "inputs": "N: int in [-10, 10]",
+      "classes": 3,
+      "mutants": 6,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "function": "max-of-three",
+      "inputs": "A: int in [-10, 10]; B: int in [-10, 10]; C: int in [-10, 10]",
+      "classes": 18,
+      "mutants": 7,
+      "success": false,
+      "reasons": [
+        "mutation score 0.57"
+      ],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        },
+        "equivalence": {
+          "tests": 32,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        },
+        "search": {
+          "tests": 28,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        },
+        "ml": {
+          "tests": 28,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.5714285714285714
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "function": "grade",
+      "inputs": "Score: int in [-50, 150]",
+      "classes": 11,
+      "mutants": 16,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.76,
+          "class_coverage": 0.7272727272727273,
+          "mutation_score": 0.625
+        },
+        "equivalence": {
+          "tests": 20,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 20,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 18,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.92,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9375
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "function": "leap-year?",
+      "inputs": "Year: int in [-10, 801]",
+      "classes": 9,
+      "mutants": 11,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 0.8888888888888888,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 12,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9090909090909091
+        },
+        "ml": {
+          "tests": 7,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8181818181818182
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "function": "triangle-type",
+      "inputs": "A: int in [-10, 10]; B: int in [-10, 10]; C: int in [-10, 10]",
+      "classes": 18,
+      "mutants": 20,
+      "success": false,
+      "reasons": [
+        "mutation score 0.75"
+      ],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.7454545454545455,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8
+        },
+        "equivalence": {
+          "tests": 32,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.7818181818181819,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        },
+        "search": {
+          "tests": 32,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9272727272727272,
+          "class_coverage": 1.0,
+          "mutation_score": 0.85
+        },
+        "ml": {
+          "tests": 32,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.9636363636363636,
+          "class_coverage": 1.0,
+          "mutation_score": 0.85
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "function": "fizzbuzz",
+      "inputs": "N: int in [-10, 31]",
+      "classes": 9,
+      "mutants": 9,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 25,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 26,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 26,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "function": "quadrant",
+      "inputs": "X: int in [-10, 10]; Y: int in [-10, 10]",
+      "classes": 6,
+      "mutants": 19,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        },
+        "equivalence": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        },
+        "search": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        },
+        "ml": {
+          "tests": 12,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.88,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8421052631578947
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "function": "sum-list",
+      "inputs": "Lst: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 2,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 57,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 54,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 55,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "function": "max-in-list",
+      "inputs": "Lst: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 4,
+      "success": false,
+      "reasons": [
+        "mutation score 0.75"
+      ],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        },
+        "equivalence": {
+          "tests": 37,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        },
+        "search": {
+          "tests": 26,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        },
+        "ml": {
+          "tests": 37,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.75
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "function": "count-even",
+      "inputs": "Lst: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 6,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "function": "sorted?",
+      "inputs": "Lst: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 5,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8
+        },
+        "equivalence": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "function": "remove-duplicates",
+      "inputs": "Lst: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 1,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "function": "linear-search",
+      "inputs": "Lst: list of 0-8 x (int in [-20, 20]); Target: int in [-10, 10]",
+      "classes": 11,
+      "mutants": 8,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.7,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.7,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.7,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.7,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "function": "insertion-sort",
+      "inputs": "Lst: list of 0-8 x (int in [-20, 20])",
+      "classes": 8,
+      "mutants": 0,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "equivalence": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "search": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "ml": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "function": "gcd",
+      "inputs": "A: int in [-10, 10]; B: int in [-10, 10]",
+      "classes": 6,
+      "mutants": 3,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 13,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 12,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "function": "factorial",
+      "inputs": "N: int in [-10, 10]",
+      "classes": 3,
+      "mutants": 7,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "function": "power",
+      "inputs": "Base: int in [-10, 10]; Exp: int in [-10, 10]",
+      "classes": 6,
+      "mutants": 7,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 13,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 28,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 25,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "function": "prime?",
+      "inputs": "N: int in [-10, 12]",
+      "classes": 5,
+      "mutants": 14,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9285714285714286
+        },
+        "equivalence": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9285714285714286
+        },
+        "search": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9285714285714286
+        },
+        "ml": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.8666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9285714285714286
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "function": "sum-of-digits",
+      "inputs": "N: int in [-10, 21]",
+      "classes": 5,
+      "mutants": 10,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 12,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9
+        },
+        "search": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 0.9
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "function": "fibonacci",
+      "inputs": "N: int in [-10, 10]",
+      "classes": 3,
+      "mutants": 10,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 11,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "function": "collatz-steps",
+      "inputs": "N: int in [-10, 11]",
+      "classes": 6,
+      "mutants": 20,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 15,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 14,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 14,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6666666666666666,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "function": "palindrome?",
+      "inputs": "Str: str of length 0-8",
+      "classes": 6,
+      "mutants": 1,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 5,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "function": "count-vowels",
+      "inputs": "Str: str of length 0-8",
+      "classes": 6,
+      "mutants": 3,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 9,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "function": "reverse-string",
+      "inputs": "Str: str of length 0-8",
+      "classes": 6,
+      "mutants": 0,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 0.0
+        },
+        "equivalence": {
+          "tests": 145,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "search": {
+          "tests": 155,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        },
+        "ml": {
+          "tests": 164,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 1.0,
+          "class_coverage": 1.0,
+          "mutation_score": 0.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "function": "count-char",
+      "inputs": "Str: str of length 0-8; Ch: str of length 0-8",
+      "classes": 12,
+      "mutants": 1,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 7,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 7,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.2,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "function": "numeric-string?",
+      "inputs": "Str: str of length 0-8",
+      "classes": 6,
+      "mutants": 9,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 0.8333333333333334,
+          "mutation_score": 0.7777777777777778
+        },
+        "equivalence": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 6,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 0.7777777777777778
+        },
+        "ml": {
+          "tests": 7,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8888888888888888
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "function": "password-strength",
+      "inputs": "Pw: str of length 0-10",
+      "classes": 9,
+      "mutants": 9,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 0.8888888888888888,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 13,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 8,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4666666666666667,
+          "class_coverage": 1.0,
+          "mutation_score": 0.7777777777777778
+        },
+        "ml": {
+          "tests": 10,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.6,
+          "class_coverage": 1.0,
+          "mutation_score": 0.8888888888888888
+        }
+      }
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "function": "shout",
+      "inputs": "Str: str of length 0-8, literals ['']",
+      "classes": 7,
+      "mutants": 2,
+      "success": true,
+      "reasons": [],
+      "tests_rerun_ok": true,
+      "strategies": {
+        "random": {
+          "tests": 200,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 0.8571428571428571,
+          "mutation_score": 1.0
+        },
+        "equivalence": {
+          "tests": 123,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "search": {
+          "tests": 138,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        },
+        "ml": {
+          "tests": 161,
+          "line_coverage": 1.0,
+          "branch_coverage": 1.0,
+          "boundary_coverage": 0.4,
+          "class_coverage": 1.0,
+          "mutation_score": 1.0
+        }
+      }
+    }
+  ],
+  "oracles": [
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "oracle": "rule",
+      "precision": 0.8979591836734694,
+      "recall": 0.284789644012945,
+      "f1": 0.43243243243243246,
+      "false_positive_rate": 0.0069881201956673656,
+      "faults_detected": 0.2903225806451613
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "oracle": "metamorphic",
+      "precision": 0.46938775510204084,
+      "recall": 0.0744336569579288,
+      "f1": 0.12849162011173185,
+      "false_positive_rate": 0.01816911250873515,
+      "faults_detected": 0.1935483870967742
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "oracle": "ml",
+      "precision": 0.8088235294117647,
+      "recall": 0.7119741100323624,
+      "f1": 0.7573149741824441,
+      "false_positive_rate": 0.0363382250174703,
+      "faults_detected": 0.7419354838709677
+    },
+    {
+      "language": "python",
+      "category": "Pure / Deterministic",
+      "oracle": "hybrid",
+      "precision": 0.9620253164556962,
+      "recall": 0.2459546925566343,
+      "f1": 0.3917525773195876,
+      "false_positive_rate": 0.0020964360587002098,
+      "faults_detected": 0.25806451612903225
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "oracle": "rule",
+      "precision": 0.9590643274853801,
+      "recall": 0.478134110787172,
+      "f1": 0.6381322957198443,
+      "false_positive_rate": 0.014989293361884369,
+      "faults_detected": 0.6666666666666666
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "oracle": "metamorphic",
+      "precision": 0.8214285714285714,
+      "recall": 0.6705539358600583,
+      "f1": 0.7383627608346709,
+      "false_positive_rate": 0.10706638115631692,
+      "faults_detected": 0.7777777777777778
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "oracle": "ml",
+      "precision": 0.839041095890411,
+      "recall": 0.7142857142857143,
+      "f1": 0.7716535433070866,
+      "false_positive_rate": 0.1006423982869379,
+      "faults_detected": 0.8333333333333334
+    },
+    {
+      "language": "python",
+      "category": "Data-Structure Heavy",
+      "oracle": "hybrid",
+      "precision": 0.9948453608247423,
+      "recall": 0.5626822157434402,
+      "f1": 0.7188081936685289,
+      "false_positive_rate": 0.0021413276231263384,
+      "faults_detected": 0.7222222222222222
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "rule",
+      "precision": 0.9902439024390244,
+      "recall": 0.4337606837606838,
+      "f1": 0.6032689450222882,
+      "false_positive_rate": 0.0024330900243309003,
+      "faults_detected": 0.42857142857142855
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "metamorphic",
+      "precision": 0.9769230769230769,
+      "recall": 0.27136752136752135,
+      "f1": 0.42474916387959866,
+      "false_positive_rate": 0.0036496350364963502,
+      "faults_detected": 0.22857142857142856
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "ml",
+      "precision": 0.8888888888888888,
+      "recall": 0.717948717948718,
+      "f1": 0.7943262411347518,
+      "false_positive_rate": 0.051094890510948905,
+      "faults_detected": 0.8285714285714286
+    },
+    {
+      "language": "python",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "hybrid",
+      "precision": 1.0,
+      "recall": 0.4081196581196581,
+      "f1": 0.5796661608497724,
+      "false_positive_rate": 0.0,
+      "faults_detected": 0.4
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "oracle": "rule",
+      "precision": 0.9333333333333333,
+      "recall": 0.4666666666666667,
+      "f1": 0.6222222222222222,
+      "false_positive_rate": 0.014814814814814815,
+      "faults_detected": 0.5714285714285714
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "oracle": "metamorphic",
+      "precision": 0.4,
+      "recall": 0.05,
+      "f1": 0.08888888888888889,
+      "false_positive_rate": 0.03333333333333333,
+      "faults_detected": 0.2857142857142857
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "oracle": "ml",
+      "precision": 0.525,
+      "recall": 0.175,
+      "f1": 0.2625,
+      "false_positive_rate": 0.07037037037037037,
+      "faults_detected": 0.7142857142857143
+    },
+    {
+      "language": "python",
+      "category": "String Parsing",
+      "oracle": "hybrid",
+      "precision": 1.0,
+      "recall": 0.075,
+      "f1": 0.13953488372093023,
+      "false_positive_rate": 0.0,
+      "faults_detected": 0.42857142857142855
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "oracle": "rule",
+      "precision": 0.9514563106796117,
+      "recall": 0.29429429429429427,
+      "f1": 0.44954128440366975,
+      "false_positive_rate": 0.003977724741447892,
+      "faults_detected": 0.3333333333333333
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "oracle": "metamorphic",
+      "precision": 0.43373493975903615,
+      "recall": 0.10810810810810811,
+      "f1": 0.17307692307692307,
+      "false_positive_rate": 0.03739061256961018,
+      "faults_detected": 0.24242424242424243
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "oracle": "ml",
+      "precision": 0.7175324675324676,
+      "recall": 0.6636636636636637,
+      "f1": 0.6895475819032761,
+      "false_positive_rate": 0.06921241050119331,
+      "faults_detected": 0.8484848484848485
+    },
+    {
+      "language": "picolisp",
+      "category": "Pure / Deterministic",
+      "oracle": "hybrid",
+      "precision": 0.925,
+      "recall": 0.2222222222222222,
+      "f1": 0.3583535108958838,
+      "false_positive_rate": 0.00477326968973747,
+      "faults_detected": 0.36363636363636365
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "oracle": "rule",
+      "precision": 0.9682539682539683,
+      "recall": 0.273542600896861,
+      "f1": 0.42657342657342656,
+      "false_positive_rate": 0.004576659038901602,
+      "faults_detected": 0.4166666666666667
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "oracle": "metamorphic",
+      "precision": 0.9852941176470589,
+      "recall": 0.3004484304932735,
+      "f1": 0.46048109965635736,
+      "false_positive_rate": 0.002288329519450801,
+      "faults_detected": 0.3333333333333333
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "oracle": "ml",
+      "precision": 0.6739130434782609,
+      "recall": 0.5560538116591929,
+      "f1": 0.6093366093366094,
+      "false_positive_rate": 0.13729977116704806,
+      "faults_detected": 0.75
+    },
+    {
+      "language": "picolisp",
+      "category": "Data-Structure Heavy",
+      "oracle": "hybrid",
+      "precision": 0.971830985915493,
+      "recall": 0.3094170403587444,
+      "f1": 0.46938775510204084,
+      "false_positive_rate": 0.004576659038901602,
+      "faults_detected": 0.4166666666666667
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "rule",
+      "precision": 0.9696969696969697,
+      "recall": 0.5904059040590406,
+      "f1": 0.7339449541284404,
+      "false_positive_rate": 0.012853470437017995,
+      "faults_detected": 0.5945945945945946
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "metamorphic",
+      "precision": 0.9596774193548387,
+      "recall": 0.21955719557195572,
+      "f1": 0.35735735735735735,
+      "false_positive_rate": 0.006426735218508998,
+      "faults_detected": 0.32432432432432434
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "ml",
+      "precision": 0.9050279329608939,
+      "recall": 0.5977859778597786,
+      "f1": 0.72,
+      "false_positive_rate": 0.043701799485861184,
+      "faults_detected": 0.7837837837837838
+    },
+    {
+      "language": "picolisp",
+      "category": "Numeric / Edge-Cases",
+      "oracle": "hybrid",
+      "precision": 0.9653679653679653,
+      "recall": 0.4114391143911439,
+      "f1": 0.5769728331177232,
+      "false_positive_rate": 0.010282776349614395,
+      "faults_detected": 0.4594594594594595
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "oracle": "rule",
+      "precision": 0.9913793103448276,
+      "recall": 0.5555555555555556,
+      "f1": 0.7120743034055728,
+      "false_positive_rate": 0.002364066193853428,
+      "faults_detected": 0.6666666666666666
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "oracle": "metamorphic",
+      "precision": 0.8387096774193549,
+      "recall": 0.25120772946859904,
+      "f1": 0.38661710037174724,
+      "false_positive_rate": 0.02364066193853428,
+      "faults_detected": 0.16666666666666666
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "oracle": "ml",
+      "precision": 0.8225806451612904,
+      "recall": 0.4927536231884058,
+      "f1": 0.6163141993957704,
+      "false_positive_rate": 0.05200945626477541,
+      "faults_detected": 0.6666666666666666
+    },
+    {
+      "language": "picolisp",
+      "category": "String Parsing",
+      "oracle": "hybrid",
+      "precision": 0.9775280898876404,
+      "recall": 0.42028985507246375,
+      "f1": 0.5878378378378378,
+      "false_positive_rate": 0.004728132387706856,
+      "faults_detected": 0.4166666666666667
+    }
+  ]
+}

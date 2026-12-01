@@ -23,6 +23,7 @@
     ],
     "strategies": [
       "random",
+      "equivalence",
       "search",
       "ml"
     ],

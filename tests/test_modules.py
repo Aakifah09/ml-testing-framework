@@ -24,7 +24,7 @@ def test_every_generation_strategy_reaches_full_branch_coverage_on_triangle():
 
 def test_test_generation_module(config):
     ctx, report = _run(config, "test_generation")
-    assert {r["strategy"] for r in ctx["metrics"]} == {"random", "search", "ml"}
+    assert {r["strategy"] for r in ctx["metrics"]} == {"random", "equivalence", "search", "ml"}
     for record in ctx["metrics"]:
         assert 0 <= record["mutation_score"] <= 1
         assert record["tests"] > 0

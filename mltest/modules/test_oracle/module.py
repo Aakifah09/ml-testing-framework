@@ -27,7 +27,11 @@ class TestOracleModule(TestingModule):
                        "faults_detected", "check_time")
 
     def load(self, ctx: PipelineContext) -> PipelineContext:
-        ctx["programs"] = DataLoaderFactory.create("programs", names=self.settings.get("programs")).load()
+        ctx["programs"] = DataLoaderFactory.create(
+            "programs", names=self.settings.get("programs"), functions=self.settings.get("functions"),
+            spec_file=self.settings.get("spec_file")).load()
+        if not ctx["programs"]:
+            raise ValueError("no testable programs found (check the --source path)")
         self.say(f"loaded {len(ctx['programs'])} programs under test")
         return ctx
 
@@ -48,6 +52,9 @@ class TestOracleModule(TestingModule):
             inputs = self._inputs_for(program, rng)
             rng.shuffle(inputs)
             pairs = mutant_adapters(program)
+            if not pairs:
+                self.say(f"{program.name}: no mutants (no operators to change), skipped")
+                continue
             ctx.setdefault("bug_descriptions", {}).update({m.id: m.description for m, _ in pairs})
             mutants = [adapter for _, adapter in pairs]
             rng.shuffle(mutants)
@@ -78,12 +85,28 @@ class TestOracleModule(TestingModule):
                 oracle.train(ctx["train"])
             with Stopwatch() as check_time:
                 verdicts = oracle.validate(ctx["test"])
-            runs[name] = {"verdicts": verdicts, "train_time": train_time.seconds, "check_time": check_time.seconds}
+            runs[name] = {"verdicts": verdicts, "train_time": train_time.seconds, "check_time": check_time.seconds,
+                          "oracle": oracle}
             fails = sum(v.status == FAIL for v in verdicts)
             self.say(f"{name:<12} flagged {fails}/{len(verdicts)} executions as FAIL")
         ctx["runs"] = runs
+        self._show_inferred_properties(ctx)
         self._show_verdict_examples(ctx)
         return ctx
+
+    def _show_inferred_properties(self, ctx: PipelineContext) -> None:
+        """Rules and metamorphic relations mined for programs that came without a specification."""
+        limit = int(self.settings.get("show_examples", 3))
+        if not limit:
+            return
+        oracles = {}
+        for name, run in ctx["runs"].items():
+            oracles[name] = run.get("oracle")
+        for name, oracle in oracles.items():
+            for program, found in getattr(oracle, "inferred", {}).items():
+                names = ", ".join(getattr(p, "name", "?") for p in found[: limit + 3]) or "none held"
+                more = f" (+{len(found) - limit - 3} more)" if len(found) > limit + 3 else ""
+                self.say(f"{program}: {name} oracle inferred {len(found)}: {names}{more}")
 
     def _show_verdict_examples(self, ctx: PipelineContext) -> None:
         """Print a few real executions with every oracle's verdict, to show what is being judged."""
@@ -92,7 +115,7 @@ class TestOracleModule(TestingModule):
             return
         runs, test = ctx["runs"], ctx["test"]
         for program in dict.fromkeys(o.program for o in test):
-            func = next(o.adapter.spec.func.__name__ for o in test if o.program == program)
+            func = next(o.adapter.spec.call_name for o in test if o.program == program)
             failing, seen = [], set()
             for i, obs in enumerate(test):  # distinct buggy versions, preferring visible wrong outputs
                 if obs.program == program and obs.label == FAIL and obs.error is None and obs.version not in seen:

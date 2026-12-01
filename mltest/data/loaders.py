@@ -3,7 +3,8 @@
 * ``csv``       - any defect dataset on disk (e.g. NASA MDP / PROMISE KC1, PC1, JM1 CSVs)
 * ``openml``    - downloads a PROMISE dataset from OpenML (needs internet)
 * ``synthetic`` - generates NASA-MDP-style McCabe/Halstead metrics offline
-* ``programs``  - the subject programs used by test generation and the oracle
+* ``programs``  - the programs under test: built-in subjects by name, or any
+                  external Python / PicoLisp file or folder by path
 """
 from __future__ import annotations
 
@@ -173,9 +174,26 @@ class OpenMLDataLoader(DataLoader):
 
 @DataLoaderFactory.register("programs")
 class ProgramLoader(DataLoader):
-    def __init__(self, names: Sequence[str] | None = None, max_steps: int = 5_000, **_: Any) -> None:
+    """Built-in subject names (``triangle``) and source paths (``code/``, ``lib.py::f``, ``prog.l``) can be mixed."""
+
+    def __init__(self, names: Sequence[str] | None = None, max_steps: int = 5_000,
+                 functions: Sequence[str] | None = None, spec_file: str | None = None, **_: Any) -> None:
         self.names = list(names) if names else list(PROGRAMS)
         self.max_steps = max_steps
+        self.functions = list(functions) if functions else None
+        self.spec_file = spec_file
 
-    def load(self) -> list[ProgramAdapter]:
-        return [ProgramAdapter(get_program(name), max_steps=self.max_steps) for name in self.names]
+    def load(self) -> list:
+        from mltest.programs.external import is_source_reference, load_programs
+
+        programs: list = []
+        taken: set[str] = set()
+        for name in self.names:
+            if name in PROGRAMS:
+                programs.append(ProgramAdapter(get_program(name), max_steps=self.max_steps))
+                taken.add(name)
+            elif is_source_reference(name):
+                programs += load_programs([name], self.functions, self.spec_file, self.max_steps, taken)
+            else:
+                get_program(name)  # raises a helpful error
+        return programs

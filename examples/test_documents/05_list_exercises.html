@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><title>List exercises</title></head>
+<body>
+<h1>List exercises</h1>
+<p>Remove duplicates while keeping the original order:</p>
+<pre><code>def remove_duplicates(items):
+    seen = []
+    for x in items:
+        if x not in seen:
+            seen.append(x)
+    return seen
+</code></pre>
+<p>Return the second largest value. (This version has a bug: try a list with one value.)</p>
+<pre><code>def second_largest(numbers):
+    unique = sorted(set(numbers))
+    return unique[-2]
+</code></pre>
+<p>Rotate a list left by k places:</p>
+<pre><code>def rotate_left(items, k):
+    if not items:
+        return items
+    k = k % len(items)
+    return items[k:] + items[:k]
+</code></pre>
+</body></html>

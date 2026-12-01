@@ -1,0 +1,28 @@
+EXAM ANSWERS - Programming Fundamentals
+
+Answer 1 (Python): classify a triangle from its three sides.
+
+def triangle_type(a, b, c):
+    if a <= 0 or b <= 0 or c <= 0:
+        return "invalid"
+    if a + b <= c or a + c <= b or b + c <= a:
+        return "not a triangle"
+    if a == b == c:
+        return "equilateral"
+    if a == b or b == c or a == c:
+        return "isosceles"
+    return "scalene"
+
+Answer 2 (PicoLisp): factorial and the absolute difference of two numbers.
+
+(de fact (N)
+   (if (> N 1)
+      (* N (fact (dec N)))
+      1 ) )
+
+(de abs-diff (A B)
+   (if (> A B)
+      (- A B)
+      (- B A) ) )
+
+End of answers.
