@@ -13,16 +13,4 @@ def triangle_type(a, b, c):
         return "isosceles"
     return "scalene"
 
-Answer 2 (PicoLisp): factorial and the absolute difference of two numbers.
-
-(de fact (N)
-   (if (> N 1)
-      (* N (fact (dec N)))
-      1 ) )
-
-(de abs-diff (A B)
-   (if (> A B)
-      (- A B)
-      (- B A) ) )
-
 End of answers.

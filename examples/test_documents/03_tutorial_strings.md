@@ -24,17 +24,6 @@ def caesar(text, k):
     return out
 ```
 
-The largest number in a list, in PicoLisp:
-
-```lisp
-(de max-list (Lst)
-   (let M (car Lst)
-      (for X (cdr Lst)
-         (when (> X M)
-            (setq M X) ) )
-      M ) )
-```
-
 The same idea in C (not tested by mltest, it is skipped):
 
 ```c

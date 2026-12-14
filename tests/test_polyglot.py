@@ -7,7 +7,7 @@ def test_detect_languages():
     assert L.detect("public class A { static int f(int x) { return x; } }") == "java"
     assert L.detect("#include <stdio.h>\nint f(int x) { return x; }") == "c"
     assert L.detect("#include <vector>\nint f(const std::vector<int>& v) { return v[0]; }") == "cpp"
-    assert L.detect("(de sq (X) (* X X))") is None          # Lisp and Prolog are not supported
+    assert L.detect("(de sq (X) (* X X))") is None          # other languages are not detected
     assert L.detect("f(X, Y) :- Y is X + 1.") is None
 
 

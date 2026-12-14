@@ -1,4 +1,4 @@
-"""Local web server for the testing workbench (Python standard library only, no Streamlit).
+"""Local web server for the testing workbench (Python standard library only).
 
     python web_app.py            # opens http://127.0.0.1:8765 in the browser
     python web_app.py --port 9000 --no-browser

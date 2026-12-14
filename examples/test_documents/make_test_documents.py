@@ -137,17 +137,6 @@ def caesar(text, k):
     return out
 ```
 
-The largest number in a list, in PicoLisp:
-
-```lisp
-(de max-list (Lst)
-   (let M (car Lst)
-      (for X (cdr Lst)
-         (when (> X M)
-            (setq M X) ) )
-      M ) )
-```
-
 The same idea in C (not tested by mltest, it is skipped):
 
 ```c
@@ -222,18 +211,6 @@ def triangle_type(a, b, c):
     if a == b or b == c or a == c:
         return "isosceles"
     return "scalene"
-
-Answer 2 (PicoLisp): factorial and the absolute difference of two numbers.
-
-(de fact (N)
-   (if (> N 1)
-      (* N (fact (dec N)))
-      1 ) )
-
-(de abs-diff (A B)
-   (if (> A B)
-      (- A B)
-      (- B A) ) )
 
 End of answers.
 '''

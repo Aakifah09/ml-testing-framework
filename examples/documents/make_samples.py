@@ -65,7 +65,7 @@ else:
     print("Interest", si)'''),
         ("p", "Sample run: Principal: 1000  Rate: 5  Years: 2  gives Interest 100.0"),
     ]),
-    ("Experiment 4: The same in C and PicoLisp", [
+    ("Experiment 4: The same in C", [
         ("p", "The C version below is for comparison only."),
         ("code", '''#include <stdio.h>
 int main() {
@@ -73,17 +73,6 @@ int main() {
     printf("%d", n * n);
     return 0;
 }'''),
-        ("p", "PicoLisp versions of the gcd and the sum of a list:"),
-        ("code", '''(de gcd (A B)
-   (if (=0 B)
-      (abs A)
-      (gcd B (% A B)) ) )
-
-(de sum-list (Lst)
-   (let S 0
-      (for X Lst
-         (inc 'S X) )
-      S ) )'''),
     ]),
 ]
 
@@ -168,13 +157,6 @@ def running_total(xs):
         total += x
         out.append(total)
     return out
-```
-
-And one in PicoLisp:
-
-```lisp
-(de count-even (Lst)
-   (cnt '((X) (=0 (% X 2))) Lst) )
 ```
 
 ```java
