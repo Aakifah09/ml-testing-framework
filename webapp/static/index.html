@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Testing Workbench</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --ink: #1d2433; --muted: #667085; --line: #e3e6eb;
+    --brand: #2e3a8c; --brand-2: #4453c4; --ok: #1a7f4b; --ok-bg: #e6f4ec; --bad: #b42318; --bad-bg: #fdecea;
+    --warn: #a15c00; --warn-bg: #fff4e0; --code-bg: #fbfbfd; --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--brand); color: #fff; }
+  header h1 { font-size: 17px; margin: 0 12px 0 0; font-weight: 600; letter-spacing: .2px; }
+  header .spacer { flex: 1; }
+  header select, header button { font: inherit; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: rgba(255,255,255,.15); }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px;
+           padding: 5px 11px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--brand-2); color: var(--brand-2); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+  button.primary:hover:not(:disabled) { background: var(--brand); color: #fff; }
+  button.small { padding: 2px 8px; font-size: 12.5px; }
+  header button { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
+  header button:hover:not(:disabled) { background: rgba(255,255,255,.22); color: #fff; border-color: #fff; }
+  header select { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 6px;
+                  padding: 5px 8px; max-width: 290px; }
+  header select option { color: var(--ink); }
+  main { display: grid; grid-template-columns: minmax(420px, 46%) 1fr; gap: 14px; padding: 14px; height: calc(100vh - 52px); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column;
+           min-height: 0; }
+  .panel-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .tabs { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tab { padding: 6px 10px; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; cursor: pointer;
+         white-space: nowrap; color: var(--muted); }
+  .tab.active { border-color: var(--line); background: var(--panel); color: var(--ink); margin-bottom: -1px; font-weight: 600; }
+  .lang { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #eef0fb; color: var(--brand); }
+  .editor { flex: 1; display: flex; min-height: 0; font: 13px/20px var(--mono); background: var(--code-bg); }
+  .gutter { padding: 8px 0; text-align: right; color: #a0a7b4; user-select: none; overflow: hidden; min-width: 52px;
+            border-right: 1px solid var(--line); }
+  .gutter div { padding: 0 8px 0 4px; height: 20px; cursor: default; }
+  .gutter div.crash { background: var(--bad-bg); color: var(--bad); font-weight: 700; cursor: pointer; }
+  .gutter div.weak { background: var(--warn-bg); color: var(--warn); font-weight: 700; cursor: pointer; }
+  .gutter div.fixed { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+  textarea#code { flex: 1; border: 0; outline: 0; resize: none; padding: 8px 10px; font: inherit; background: transparent;
+                  color: var(--ink); white-space: pre; overflow: auto; tab-size: 4; }
+  .notice { margin: 0; padding: 7px 12px; font-size: 13px; border-top: 1px solid var(--line); }
+  .notice.warn { background: var(--warn-bg); color: var(--warn); }
+  .notice.ok { background: var(--ok-bg); color: var(--ok); }
+  .notice.bad { background: var(--bad-bg); color: var(--bad); }
+  .scroll { overflow: auto; flex: 1; min-height: 0; }
+  .empty { padding: 40px 30px; color: var(--muted); text-align: center; }
+  .empty h2 { color: var(--ink); font-size: 18px; margin: 0 0 8px; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 26px; margin: 18px auto; max-width: 460px; }
+  .fn { border-bottom: 1px solid var(--line); }
+  .fn-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+  .fn-head:hover { background: #f8f9fc; }
+  .fn.open .fn-head { background: #f3f4fb; }
+  .fn-name { font: 600 14px var(--mono); }
+  .fn-kind { color: var(--muted); font-size: 12.5px; }
+  .badges { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .b { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; white-space: nowrap; font-weight: 600; }
+  .b.high { background: var(--bad-bg); color: var(--bad); } .b.medium { background: var(--warn-bg); color: var(--warn); }
+  .b.low { background: var(--ok-bg); color: var(--ok); } .b.grey { background: #eef0f3; color: var(--muted); }
+  .fn-body { padding: 4px 12px 14px; }
+  .sub { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 6px 0 10px; }
+  .sub span { padding: 5px 10px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+  .sub span.active { color: var(--brand); border-color: var(--brand); font-weight: 600; }
+  .sub span .n { font-size: 11px; background: #eef0f3; border-radius: 999px; padding: 0 6px; margin-left: 3px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--line); padding: 5px 6px; }
+  td { border-bottom: 1px solid #f0f1f4; padding: 5px 6px; vertical-align: top; }
+  td.mono, .mono { font-family: var(--mono); font-size: 12.5px; }
+  tr.crash td { background: #fff7f6; }
+  tr.changed td { background: #f3f7ff; }
+  .was { color: var(--muted); text-decoration: line-through; margin-right: 6px; }
+  .st { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; }
+  .st.pass { background: var(--ok-bg); color: var(--ok); } .st.fail { background: var(--bad-bg); color: var(--bad); }
+  .st.new { background: #eef0f3; color: var(--muted); } .st.invalid { background: var(--warn-bg); color: var(--warn); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  input[type=text] { font: 13px var(--mono); padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; min-width: 120px; }
+  input.wide { flex: 1; min-width: 200px; }
+  input.cell { width: 100%; min-width: 60px; padding: 2px 5px; }
+  .muted { color: var(--muted); } .small { font-size: 12.5px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+  .card.good { border-color: #b7dfc7; background: #f6fbf8; }
+  .diff { font: 12.5px/1.5 var(--mono); margin: 6px 0; }
+  .diff .del { color: var(--bad); background: var(--bad-bg); padding: 1px 6px; display: block; white-space: pre-wrap; }
+  .diff .add { color: var(--ok); background: var(--ok-bg); padding: 1px 6px; display: block; white-space: pre-wrap; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 4px 0 10px; }
+  .metric { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  .metric .v { font-size: 18px; font-weight: 600; } .metric .l { font-size: 12px; color: var(--muted); }
+  .bar { height: 6px; background: #eef0f3; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .bar i { display: block; height: 100%; background: var(--brand-2); }
+  #busy { position: fixed; inset: 0; background: rgba(245,246,248,.65); display: none; align-items: center; justify-content: center; z-index: 20; }
+  #busy .box { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 22px; box-shadow: 0 8px 30px rgba(0,0,0,.08);
+               display: flex; gap: 12px; align-items: center; }
+  .spin { width: 18px; height: 18px; border: 3px solid #dfe3f5; border-top-color: var(--brand-2); border-radius: 50%; animation: s 0.8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px;
+           border-radius: 8px; display: none; z-index: 30; max-width: 70vw; }
+  #modal { position: fixed; inset: 0; background: rgba(20,25,40,.35); display: none; align-items: center; justify-content: center; z-index: 25; }
+  #modal .box { background: #fff; border-radius: 12px; width: min(980px, 94vw); max-height: 88vh; display: flex; flex-direction: column; }
+  #modal .box .scroll { padding: 4px 18px 18px; }
+  .log { font: 12px/1.45 var(--mono); background: #0f1424; color: #c8d0e8; border-radius: 8px; padding: 8px 10px; max-height: 160px;
+         overflow: auto; white-space: pre-wrap; }
+  body.dragging main { outline: 3px dashed var(--brand-2); outline-offset: -8px; }
+  h3 { font-size: 14px; margin: 14px 0 6px; }
+  kbd { font: 12px var(--mono); background: #eef0f3; border-radius: 4px; padding: 0 5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ML Testing Workbench</h1>
+  <button id="openBtn" title="PDF, DOCX, MD, IPYNB, HTML, TXT or a source file">Open file…</button>
+  <input type="file" id="file" hidden>
+  <select id="samples"><option value="">Examples…</option></select>
+  <button id="pasteBtn">New code</button>
+  <span class="spacer"></span>
+  <button id="fullBtn" title="All 4 strategies, defect ensemble and 4 oracles on the Python code">Full ML evaluation</button>
+  <span class="pill" id="status">starting…</span>
+</header>
+
+<main>
+  <section class="panel" id="left">
+    <div class="tabs" id="progTabs"></div>
+    <div class="panel-head" id="editorBar" style="display:none">
+      <select id="langSel">
+        <option value="python">Python</option><option value="java">Java</option>
+        <option value="c">C</option><option value="cpp">C++</option>
+      </select>
+      <button class="primary" id="analyseBtn">Analyse</button>
+      <button id="undoBtn" title="Undo the last applied fix">Undo fix</button>
+      <button id="downloadBtn">Download code</button>
+      <span class="muted small" id="origin"></span>
+    </div>
+    <div class="editor" id="editorWrap" style="display:none">
+      <div class="gutter" id="gutter"></div>
+      <textarea id="code" spellcheck="false" wrap="off"></textarea>
+    </div>
+    <p class="notice" id="editorNote" style="display:none"></p>
+    <div class="empty" id="welcome">
+      <h2>Open some code to test</h2>
+      <p>Drop a document or source file anywhere on this page, choose an example above, or start with <b>New code</b>.</p>
+      <div class="drop">PDF · DOCX · Markdown · Notebook · HTML · TXT<br>
+        Python · Java · C · C++</div>
+      <p class="small">The workbench finds every function, shows how it behaves on each input group, points at crash lines,
+        lets you call it, builds a test suite with you, searches for a fix that passes your tests, generates tests for the
+        bugs it planted that nothing caught, and exports runnable test files.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="right">
+    <div class="panel-head"><b>Functions</b><span class="muted small" id="fnSummary">— ranked by predicted defect risk</span></div>
+    <div class="scroll" id="functions"><div class="empty">Press <b>Analyse</b> to explore the functions.</div></div>
+  </section>
+</main>
+
+<div id="busy"><div class="box"><div class="spin"></div><div id="busyText">Working…</div></div></div>
+<div id="toast"></div>
+<div id="modal"><div class="box">
+  <div class="panel-head"><b>Full ML evaluation</b><span class="muted small">Python: random, input-group, search and
+    ML-guided tests; defect ensemble; rule, metamorphic, ML and hybrid oracles</span><span style="flex:1"></span>
+    <button id="closeModal">Close</button></div>
+  <div class="scroll" id="modalBody"></div>
+</div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LANGS = {python: "Python", java: "Java", c: "C", cpp: "C++"};
+const EXT = {python: ".py", java: ".java", c: ".c", cpp: ".cpp"};
+const S = {programs: [], cur: -1, open: null, sub: "behaviour", repairs: {}, weak: {}, tries: {}, job: null, source: ""};
+const P = () => S.programs[S.cur];
+
+// ------------------------------------------------------------------ helpers
+async function api(action, body) {
+  const r = await fetch("/api/" + action, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  return r.json();
+}
+async function busy(text, fn) {
+  $("busyText").textContent = text; $("busy").style.display = "flex";
+  try { return await fn(); } finally { $("busy").style.display = "none"; }
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), 4200);
+}
+function download(name, blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function b64ToBlob(b64, type) {
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type});
+}
+function riskLevel(p) { return p == null ? ["grey", "risk ?"] : p >= 0.5 ? ["high", "HIGH risk"] : p >= 0.25 ? ["medium", "MEDIUM risk"] : ["low", "LOW risk"]; }
+function fnByName(name) { return (P().analysis?.functions || []).find((f) => f.name === name); }
+function testsOf(name) { const p = P(); return (p.tests[name] = p.tests[name] || []); }
+
+// ------------------------------------------------------------------ loading programs
+function addPrograms(list, sourceName) {
+  for (const p of list) S.programs.push({language: p.language, code: p.code, origin: p.origin || sourceName, note: p.note || "",
+                                         analysis: null, prev: null, tests: {}, history: [], dirty: true, fixedLines: []});
+  S.cur = S.programs.length - list.length; S.open = null;
+  renderAll();
+  analyse();
+}
+async function openSample(path) {
+  const res = await busy("Reading " + path.split("/").pop() + "…", () => api("open", {sample: path}));
+  if (res.error) return toast(res.error);
+  addPrograms(res.programs, res.name);
+  toast(`${res.name}: ${res.programs.length} program(s) found`);
+}
+async function openFile(file) {
+  const data = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.readAsDataURL(file); });
+  const res = await busy("Finding the code in " + file.name + "…", () => api("open", {filename: file.name, data}));
+  if (res.error) return toast(res.error);
+  addPrograms(res.programs, res.name);
+  toast(`${res.name}: ${res.programs.length} program(s) found`);
+}
+
+// ------------------------------------------------------------------ editor
+function renderTabs() {
+  $("progTabs").innerHTML = S.programs.map((p, i) => {
+    const fns = p.analysis?.functions?.length;
+    return `<div class="tab ${i === S.cur ? "active" : ""}" data-i="${i}"><span class="lang">${LANGS[p.language]}</span>
+      ${esc(p.origin || "new code")}${fns ? ` <span class="muted">· ${fns} fn</span>` : ""}</div>`;
+  }).join("");
+  document.querySelectorAll("#progTabs .tab").forEach((t) => t.onclick = () => { S.cur = +t.dataset.i; S.open = null; renderAll(); });
+}
+function markedLines() {
+  const marks = {};
+  for (const f of P().analysis?.functions || []) {
+    for (const s of f.survivors || []) marks[s.line] = marks[s.line] || ["weak", `Weak spot: ${s.change}`];
+    const intended = new Set((f.crashes || []).filter((c) => !c.real).map((c) => "error: " + c.error));
+    for (const g of f.groups || []) if (g.crash && g.line && !intended.has(g.result)) marks[g.line] = ["crash", `Crash: ${g.result} for ${f.name}(${g.args})`];
+    for (const c of f.crashes || []) if (c.line && c.real) marks[c.line] = ["crash", `Crash: ${c.error} for ${f.name}(${c.args})`];
+  }
+  for (const l of P().fixedLines || []) marks[l] = ["fixed", "Changed by the applied fix"];
+  return marks;
+}
+function renderGutter() {
+  const n = $("code").value.split("\n").length, marks = P() ? markedLines() : {};
+  let html = "";
+  for (let i = 1; i <= n; i++) {
+    const m = marks[i];
+    html += m ? `<div class="${m[0]}" title="${esc(m[1])}" data-line="${i}">${i}</div>` : `<div>${i}</div>`;
+  }
+  $("gutter").innerHTML = html;
+  $("gutter").scrollTop = $("code").scrollTop;
+  $("gutter").querySelectorAll("[data-line]").forEach((d) => d.onclick = () => gotoLine(+d.dataset.line));
+}
+function gotoLine(line) {
+  const ta = $("code"), lines = ta.value.split("\n");
+  const start = lines.slice(0, line - 1).reduce((a, l) => a + l.length + 1, 0);
+  ta.focus(); ta.setSelectionRange(start, start + (lines[line - 1] || "").length);
+  ta.scrollTop = Math.max(0, (line - 6) * 20);
+}
+function renderEditor() {
+  const p = P(), has = !!p;
+  $("welcome").style.display = has ? "none" : "block";
+  for (const id of ["editorBar", "editorWrap"]) $(id).style.display = has ? "flex" : "none";
+  if (!has) { $("editorNote").style.display = "none"; return; }
+  if ($("code").value !== p.code) $("code").value = p.code;
+  $("langSel").value = p.language;
+  $("origin").textContent = p.note ? `(${p.note})` : "";
+  $("undoBtn").disabled = !p.history.length;
+  renderGutter(); renderNote();
+}
+function renderNote() {
+  const p = P(), n = $("editorNote");
+  if (!p) return;
+  const a = p.analysis;
+  let cls = "", text = "";
+  if (p.dirty && a) { cls = "warn"; text = "The code changed. Press Analyse to re-test it (your saved tests run again too)."; }
+  else if (a?.error) { cls = "bad"; text = a.error; }
+  else if (a) {
+    const crashes = a.functions.reduce((s, f) => s + (f.crashes || []).filter((c) => c.real).length, 0);
+    const weak = a.functions.reduce((s, f) => s + (f.survivors || []).length, 0);
+    cls = crashes ? "bad" : weak ? "warn" : "ok";
+    text = `${a.functions.length} function(s). ${crashes} crash(es)` + (crashes ? " (red line numbers)" : "") +
+           `, ${weak} weak spot(s)` + (weak ? " (amber line numbers: a planted bug there was not caught)" : "") + ".";
+  }
+  n.className = "notice " + cls; n.textContent = text; n.style.display = text ? "block" : "none";
+}
+
+// ------------------------------------------------------------------ analyse / re-test
+async function analyse() {
+  const p = P(); if (!p) return;
+  p.code = $("code").value || p.code;
+  const res = await busy(`Analysing ${LANGS[p.language]} code: running every input group and planted bugs…` +
+                         (["c", "cpp", "java"].includes(p.language) ? " (compiling, can take a while)" : ""),
+                         () => api("analyse", {code: p.code, language: p.language}));
+  if (res.line) p.fixedLines = [];
+  p.prev = p.analysis; p.analysis = res; p.dirty = false;
+  if (!res.error) await runAllSuites(false);
+  renderAll();
+  if (p.prev && !res.error) summariseChanges(p.prev, res);
+}
+function summariseChanges(prev, now) {
+  let changed = 0, fixed = 0, broke = 0;
+  for (const f of now.functions) {
+    const old = prev.functions?.find((x) => x.name === f.name); if (!old || !f.groups) continue;
+    for (const g of f.groups) {
+      const o = old.groups?.find((x) => x.group === g.group); if (!o || o.result === g.result) continue;
+      changed++; if (o.crash && !g.crash) fixed++; if (!o.crash && g.crash) broke++;
+    }
+  }
+  const suites = Object.values(P().tests).flat(), pass = suites.filter((t) => t.status === "pass").length;
+  toast(`Re-tested: ${changed} behaviour change(s)` + (fixed ? `, ${fixed} crash(es) fixed` : "") + (broke ? `, ${broke} new crash(es)` : "") +
+        (suites.length ? `. Tests: ${pass}/${suites.length} pass.` : "."));
+}
+async function runSuite(name, show = true) {
+  const p = P(), tests = testsOf(name); if (!tests.length) return;
+  const res = await api("check", {code: p.code, language: p.language, function: name, tests});
+  if (res.error) { if (show) toast(res.error); return; }
+  res.results.forEach((r, i) => Object.assign(tests[i], {status: r.status, actual: r.actual}));
+  if (show) { const pass = tests.filter((t) => t.status === "pass").length; toast(`${name}: ${pass}/${tests.length} tests pass`); }
+}
+async function runAllSuites(show) { for (const name of Object.keys(P().tests)) await runSuite(name, show); }
+
+// ------------------------------------------------------------------ functions panel
+function renderFunctions() {
+  const p = P(), box = $("functions");
+  if (!p) { box.innerHTML = `<div class="empty">Open some code first.</div>`; $("fnSummary").textContent = ""; return; }
+  const a = p.analysis;
+  if (!a) { box.innerHTML = `<div class="empty">Press <b>Analyse</b> to explore the functions.</div>`; return; }
+  if (a.error) { box.innerHTML = `<div class="empty"><h2>Could not analyse this code</h2>${esc(a.error)}</div>`; return; }
+  $("fnSummary").textContent = "— ranked by predicted defect risk (soft-voting ensemble on LOC, v(g), Halstead)";
+  box.innerHTML = a.functions.map((f) => fnCard(f)).join("");
+  box.querySelectorAll(".fn-head").forEach((h) => h.onclick = () => { S.open = S.open === h.dataset.fn ? null : h.dataset.fn; renderFunctions(); });
+  box.querySelectorAll("[data-sub]").forEach((s) => s.onclick = () => { S.sub = s.dataset.sub; renderFunctions(); });
+  bindActions(box);
+}
+function fnCard(f) {
+  const open = S.open === f.name, tests = testsOf(f.name);
+  if (f.skipped || f.error) {
+    return `<div class="fn"><div class="fn-head"><span class="fn-name">${esc(f.name)}</span>
+      <span class="fn-kind">${esc(f.signature || "")}</span><div class="badges"><span class="b grey">not tested</span></div></div>
+      <div class="fn-body muted small">${esc(f.skipped || f.error)}</div></div>`;
+  }
+  const [rc, rt] = riskLevel(f.risk);
+  const crashes = (f.crashes || []).filter((c) => c.real).length, weak = (f.survivors || []).length;
+  const pass = tests.filter((t) => t.status === "pass").length, fail = tests.filter((t) => t.status === "fail").length;
+  const badges = [`<span class="b ${rc}">${rt}${f.risk != null ? " " + Math.round(f.risk * 100) + "%" : ""}</span>`];
+  if (crashes) badges.push(`<span class="b high">${crashes} crash</span>`);
+  if (weak) badges.push(`<span class="b medium">${weak} weak spot${weak > 1 ? "s" : ""}</span>`);
+  if (tests.length) badges.push(`<span class="b ${fail ? "high" : "low"}">tests ${pass}/${tests.length}</span>`);
+  return `<div class="fn ${open ? "open" : ""}">
+    <div class="fn-head" data-fn="${esc(f.name)}"><div><div class="fn-name">${esc(f.name)}</div>
+      <div class="fn-kind">${esc(f.kind || "")}</div></div><div class="badges">${badges.join("")}</div></div>
+    ${open ? `<div class="fn-body">${fnDetail(f)}</div>` : ""}</div>`;
+}
+function fnDetail(f) {
+  const tests = testsOf(f.name), subs = [["behaviour", "Behaviour", f.groups.length], ["try", "Try it", null],
+    ["tests", "Test suite", tests.length], ["weak", "Weak spots", f.survivors.length], ["repair", "Repair", null]];
+  const sc = f.scores || {}, eq = sc.equivalence || {}, rd = sc.random || {};
+  const head = `<div class="mono small muted">${esc(f.signature)}  ·  line ${f.line}</div>
+    <div class="metrics">
+      <div class="metric"><div class="v">${Math.round((eq.score || 0) * 100)}%</div><div class="l">planted bugs caught by ${eq.tests} input-group tests</div>
+        <div class="bar"><i style="width:${(eq.score || 0) * 100}%"></i></div></div>
+      <div class="metric"><div class="v">${Math.round((rd.score || 0) * 100)}%</div><div class="l">caught by ${rd.tests} random tests</div>
+        <div class="bar"><i style="width:${(rd.score || 0) * 100}%"></i></div></div>
+      <div class="metric"><div class="v">${f.metrics?.vg ?? "?"}</div><div class="l">McCabe v(g): independent paths</div></div>
+      <div class="metric"><div class="v">${f.metrics?.loc ?? "?"}</div><div class="l">lines of code · ${f.mutants} planted bugs</div></div>
+    </div>`;
+  const tabs = `<div class="sub">${subs.map(([k, l, n]) => `<span data-sub="${k}" class="${S.sub === k ? "active" : ""}">${l}${n != null ? `<span class="n">${n}</span>` : ""}</span>`).join("")}</div>`;
+  const body = {behaviour: behaviourTab, try: tryTab, tests: testsTab, weak: weakTab, repair: repairTab}[S.sub](f);
+  return head + tabs + body;
+}
+function behaviourTab(f) {
+  const old = P().prev?.functions?.find((x) => x.name === f.name);
+  const rows = f.groups.map((g, i) => {
+    const o = old?.groups?.find((x) => x.group === g.group), changed = o && o.result !== g.result;
+    const inSuite = testsOf(f.name).some((t) => t.args === g.args);
+    return `<tr class="${g.crash ? "crash" : changed ? "changed" : ""}"><td>${esc(g.group)}</td><td class="mono">${esc(g.args)}</td>
+      <td class="mono">${changed ? `<span class="was">${esc(o.result)}</span>` : ""}${esc(g.result)}
+        ${g.crash ? `<div class="small" style="color:var(--bad)">${esc(g.meaning)}${g.line ? ` · <a href="#" data-goto="${g.line}">line ${g.line}</a>` : ""}</div>` : ""}</td>
+      <td style="white-space:nowrap">${inSuite ? `<span class="muted small">in suite</span>` :
+        `<button class="small" data-act="confirm" data-i="${i}" title="This answer is right: keep it as a test">✓ Right</button>
+         <button class="small" data-act="wrong" data-i="${i}" title="This answer is wrong: give the right one">✗ Wrong</button>`}</td></tr>`;
+  }).join("");
+  const crashes = (f.crashes || []).map((c) => `<div class="card"><b style="color:${c.real ? "var(--bad)" : "var(--warn)"}">${esc(f.name)}(${esc(c.args)})
+      → ${esc(c.error)}</b>: ${esc(c.meaning)}${c.line ? ` · <a href="#" data-goto="${c.line}">go to line ${c.line}</a>` : ""}
+      <div class="small muted">${c.real ? "Real bug: fix it, or use Repair." : "Probably on purpose: bad input is rejected."}</div></div>`).join("");
+  return `<p class="small muted">One input from each input group (equivalence class and boundary), run on the code.
+    Mark each answer <b>right</b> or <b>wrong</b>: right answers become regression tests, wrong ones become the tests a repair must pass.</p>
+    <table><tr><th>Input group</th><th>Example</th><th>Result</th><th></th></tr>${rows}</table>${crashes ? "<h3>Crashes</h3>" + crashes : ""}`;
+}
+function tryTab(f) {
+  const t = S.tries[f.name];
+  return `<p class="small muted">Call <span class="mono">${esc(f.name)}</span> with your own arguments, written like
+    <span class="mono">${esc(f.groups[0]?.args || "1, 2")}</span>.</p>
+    <div class="row"><input type="text" class="wide" id="tryArgs" value="${esc(t?.args ?? f.groups[0]?.args ?? "")}">
+      <button class="primary" data-act="call">Run</button></div>
+    ${t ? `<div class="card ${t.crash ? "" : "good"}"><div class="mono">${esc(f.name)}(${esc(t.args)}) → <b>${esc(t.result || t.error)}</b></div>
+      ${t.crash ? `<div class="small" style="color:var(--bad)">${esc(t.meaning || t.message)}${t.line ? ` · <a href="#" data-goto="${t.line}">line ${t.line}</a>` : ""}</div>` : ""}
+      ${t.error && !t.result ? "" : `<div class="row"><span class="small">Save as a test, expecting</span>
+        <input type="text" id="tryExpect" value="${esc(t.result)}"><button data-act="savetry">Add to suite</button></div>`}</div>` : ""}`;
+}
+function testsTab(f) {
+  const tests = testsOf(f.name);
+  const rows = tests.map((t, i) => `<tr><td class="mono">${esc(t.args)}</td>
+      <td><input type="text" class="cell" data-exp="${i}" value="${esc(t.expected)}"></td>
+      <td><span class="st ${t.status || "new"}">${(t.status || "not run").toUpperCase()}</span></td>
+      <td class="mono small">${t.status === "fail" || t.status === "invalid" ? esc(t.actual) : ""}</td>
+      <td class="small muted">${esc(t.source || "")}</td><td><button class="small" data-act="del" data-i="${i}">×</button></td></tr>`).join("");
+  return `<div class="row"><button class="primary" data-act="runsuite" ${tests.length ? "" : "disabled"}>Run tests</button>
+      <button data-act="strengthen">Generate tests for weak spots</button>
+      <button data-act="export" ${tests.length ? "" : "disabled"}>Export tests (${LANGS[P().language]} + CSV)</button></div>
+    ${tests.length ? `<table><tr><th>Arguments</th><th>Expected</th><th>Status</th><th>Actual</th><th>From</th><th></th></tr>${rows}</table>`
+      : `<p class="muted small">No tests yet. Mark answers right or wrong in <b>Behaviour</b>, save calls from <b>Try it</b>,
+         or press <b>Generate tests for weak spots</b>.</p>`}
+    <div class="row"><input type="text" id="newArgs" placeholder="arguments"><input type="text" id="newExp" placeholder="expected">
+      <button data-act="addtest">Add test</button></div>`;
+}
+function weakTab(f) {
+  const w = S.weak[f.name];
+  const list = f.survivors.map((s) => `<div class="card"><a href="#" data-goto="${s.line}" class="mono small">${esc(s.change)}</a></div>`).join("");
+  return `<p class="small muted">Each weak spot is a small bug the framework planted (a changed operator or constant) that
+    <b>no</b> test noticed. Either a test is missing there, or the change makes no difference (an equivalent mutant).</p>
+    ${f.survivors.length ? list + `<div class="row"><button class="primary" data-act="strengthen">Find inputs that catch them</button></div>`
+      : `<div class="card good">Every planted bug was caught by the input-group or random tests.</div>`}
+    ${w ? `<h3>Result</h3>${w.tests.map((t) => `<div class="card good mono small">${esc(f.name)}(${esc(t.args)}) → ${esc(t.expected)}
+         <span class="muted">(the planted bug gives ${esc(t.mutant_gives)})</span><div class="muted">catches: ${esc(t.kills)}</div></div>`).join("")}
+       ${w.equivalent.length ? `<p class="small muted">No input found for ${w.equivalent.length}: probably equivalent mutants
+         (the change never alters the result): ${w.equivalent.map(esc).join("; ")}</p>` : ""}
+       ${w.tests.length ? `<p class="small">${w.tests.length} test(s) were added to the suite.</p>` : ""}` : ""}`;
+}
+function repairTab(f) {
+  const r = S.repairs[f.name], tests = testsOf(f.name), crashes = (f.crashes || []).filter((c) => c.real).length;
+  return `<p class="small muted">Searches single-token edits (comparison and arithmetic operators, <span class="mono">and/or</span>,
+    constants ±1, removing <span class="mono">not</span>) for a version that passes your <b>${tests.length}</b> test(s)` +
+    (crashes ? ` and no longer crashes on the ${crashes} crashing input(s)` : "") + `, while every other input group keeps its answer.</p>
+    <div class="row"><label class="small"><input type="checkbox" id="fixCrashes" checked> also fix crashes</label>
+      <button class="primary" data-act="repair">Search for a fix</button></div>
+    ${r ? (r.error ? `<div class="card">${esc(r.error)}</div>` : repairResult(r)) : ""}`;
+}
+function repairResult(r) {
+  if (!r.candidates.length) return `<div class="card">No single-token edit (of ${r.tried} tried) satisfies more goals. The bug may need a
+    bigger change (a missing case or guard), or the expected answers may disagree with each other.</div>`;
+  return `<p class="small">Before: ${r.before.must}/${r.needed} goals met. Tried ${r.tried} edits. Answers you marked
+      <b>Right</b> are goals too, so the more rows you confirm, the better the ranking.</p>` +
+    (r.only_crashes ? `<div class="card" style="border-color:#f0c27a;background:var(--warn-bg)">These edits only <b>stop the crash</b>; nothing says
+      what the right answer is. Check the edit makes sense, or add tests with expected answers first.</div>` : "") +
+    r.candidates.map((c, i) => {
+      const [, oldT, newT] = c.change.match(/^line \d+: (.*)  ->  (.*)$/) || [null, "", c.change];
+      const full = c.must === r.needed;
+      return `<div class="card ${full ? "good" : ""}"><b>${full ? "Fix found" : "Partial fix"}</b> at line ${c.line}:
+        meets ${c.must}/${r.needed} goals, keeps ${c.keep}/${r.kept_total} other answers
+        <div class="diff"><span class="del">- ${esc(oldT)}</span><span class="add">+ ${esc(newT)}</span></div>
+        ${c.new_crashes ? `<div class="small" style="color:var(--bad)">Makes ${c.new_crashes} other input(s) crash.</div>` : ""}
+        ${c.changed_total ? `<div class="small muted">Also changes ${c.changed_total} answer(s) you have not confirmed. Right or wrong?
+          ${c.changed.map((x) => `<div class="mono">${esc(S.open)}(${esc(x.args)}): <span class="was">${esc(x.before)}</span>${esc(x.after)}</div>`).join("")}</div>`
+          : `<div class="small muted">Every other answer stays the same.</div>`}
+        <button class="${full ? "primary" : ""}" data-act="apply" data-i="${i}">Apply and re-test</button></div>`;
+    }).join("");
+}
+
+// ------------------------------------------------------------------ actions
+function bindActions(box) {
+  box.querySelectorAll("[data-goto]").forEach((a) => a.onclick = (e) => { e.preventDefault(); gotoLine(+a.dataset.goto); });
+  box.querySelectorAll("[data-exp]").forEach((inp) => inp.onchange = () => {
+    const t = testsOf(S.open)[+inp.dataset.exp]; t.expected = inp.value; t.status = null; renderFunctions(); });
+  box.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act(b.dataset.act, b.dataset.i));
+  const tryArgs = $("tryArgs"); if (tryArgs) tryArgs.onkeydown = (e) => { if (e.key === "Enter") act("call"); };
+}
+async function act(kind, i) {
+  const p = P(), f = fnByName(S.open), name = f.name, tests = testsOf(name);
+  const base = {code: p.code, language: p.language, function: name};
+  if (p.dirty && ["call", "runsuite", "repair", "strengthen", "export"].includes(kind)) {
+    p.code = $("code").value;
+    Object.assign(base, {code: p.code});
+  }
+  if (kind === "confirm") {
+    const g = f.groups[+i]; tests.push({args: g.args, expected: g.result, source: "confirmed", status: "pass"});
+    toast("Saved as a regression test");
+  } else if (kind === "wrong") {
+    const g = f.groups[+i];
+    const exp = prompt(`${name}(${g.args}) returned ${g.result}.\nWhat should it return? (e.g. ${g.result.startsWith("'") ? "'A'" : "42"})`);
+    if (!exp) return;
+    tests.push({args: g.args, expected: exp, source: "your answer", status: "fail", actual: g.result});
+    S.sub = "repair"; toast("Test added. Search for a fix that makes it pass.");
+  } else if (kind === "call") {
+    const args = $("tryArgs").value;
+    const r = await busy("Running…", () => api("call", {...base, args}));
+    S.tries[name] = r.error ? {args, error: r.error, crash: true} : r;
+  } else if (kind === "savetry") {
+    const t = S.tries[name]; tests.push({args: t.args, expected: $("tryExpect").value, source: "try it"});
+    await runSuite(name, false); toast("Added to the test suite");
+  } else if (kind === "addtest") {
+    const args = $("newArgs").value.trim(), exp = $("newExp").value.trim(); if (!args || !exp) return toast("Give arguments and the expected answer");
+    tests.push({args, expected: exp, source: "typed"}); await busy("Running the test…", () => runSuite(name, false));
+  } else if (kind === "del") {
+    tests.splice(+i, 1);
+  } else if (kind === "runsuite") {
+    await busy("Running the test suite…", () => runSuite(name, true));
+  } else if (kind === "strengthen") {
+    const r = await busy("Searching for inputs that catch the planted bugs…", () => api("strengthen", base));
+    if (r.error) return toast(r.error);
+    S.weak[name] = r;
+    for (const t of r.tests) if (!tests.some((x) => x.args === t.args)) tests.push({args: t.args, expected: t.expected, source: "catches a weak spot", status: "pass"});
+    toast(r.message || `${r.tests.length} new test(s) added` + (r.equivalent.length ? `, ${r.equivalent.length} look equivalent` : ""));
+  } else if (kind === "export") {
+    const all = {}; for (const [n, ts] of Object.entries(p.tests)) if (ts.length) all[n] = ts.map(({args, expected}) => ({args, expected}));
+    const stem = (p.origin || "program").replace(/\.[^.]+$/, "").replace(/\W/g, "_");
+    const r = await busy("Writing the test files…", () => api("export", {code: p.code, language: p.language, tests: all, stem}));
+    if (r.error) return toast(r.error);
+    download(`${stem}_tests.zip`, b64ToBlob(r.zip, "application/zip"));
+    toast("Downloaded: " + r.files.join(", "));
+  } else if (kind === "repair") {
+    const r = await busy("Searching for a fix (trying every single-token edit)…",
+      () => api("repair", {...base, tests: tests.map(({args, expected}) => ({args, expected})), fix_crashes: $("fixCrashes").checked}));
+    S.repairs[name] = r;
+  } else if (kind === "apply") {
+    const c = S.repairs[name].candidates[+i];
+    p.history.push(p.code); p.code = c.code; p.fixedLines = [c.line]; p.dirty = true; delete S.repairs[name];
+    $("code").value = p.code; await analyse(); S.sub = "tests"; renderAll(); return;
+  }
+  renderFunctions(); renderTabs();
+}
+
+// ------------------------------------------------------------------ full ML evaluation
+async function fullRun() {
+  const programs = S.programs.map((p) => ({code: p.code, language: p.language}));
+  if (!programs.length) return toast("Open some code first");
+  $("modal").style.display = "flex";
+  const r = await api("fullrun", {programs});
+  if (r.error) { $("modalBody").innerHTML = `<div class="card">${esc(r.error)}</div>`; return; }
+  S.job = r.job; pollJob();
+}
+async function pollJob() {
+  const j = await (await fetch("/api/job?id=" + S.job)).json();
+  const body = $("modalBody");
+  if (j.status === "running") {
+    body.innerHTML = `<div class="row"><div class="spin"></div><b>${esc(j.step)}</b><span class="muted">${Math.round(j.elapsed)} s</span></div>
+      <div class="log">${esc(j.log.join("\n"))}</div>`;
+    return setTimeout(pollJob, 1500);
+  }
+  if (j.status === "failed") { body.innerHTML = `<div class="card">${esc(j.step)}</div><div class="log">${esc(j.log.join("\n"))}</div>`; return; }
+  const R = j.results, names = {random: "Random", equivalence: "Input groups (ECP)", search: "Search-based", ml: "ML-guided"};
+  const tbl = (rows, cols, fmt = {}) => rows?.length ? `<table><tr>${cols.map((c) => `<th>${esc(c[1])}</th>`).join("")}</tr>` +
+    rows.map((r) => `<tr>${cols.map(([k]) => `<td class="${typeof r[k] === "number" ? "mono" : ""}">${esc(fmt[k] ? fmt[k](r[k]) : r[k])}</td>`).join("")}</tr>`).join("") + "</table>"
+    : `<p class="muted small">No data.</p>`;
+  const pct = (v) => v == null ? "" : Math.round(v * 100) + "%";
+  body.innerHTML = `<div class="row"><b>Finished in ${Math.round(j.elapsed)} s.</b>
+      <button class="primary" id="zipBtn">Download all results (zip: pytest files, CSVs, summary.md)</button></div>
+    <h3>Test generation strategies: how many planted bugs each one catches</h3>
+    ${tbl(R.strategies, [["strategy", "Strategy"], ["tests", "Tests"], ["mutation_score", "Mutation score"], ["line_coverage", "Line cov."],
+      ["branch_coverage", "Branch cov."], ["class_coverage", "Class cov."]],
+      {strategy: (v) => names[v] || v, tests: (v) => Math.round(v), mutation_score: pct, line_coverage: pct, branch_coverage: pct, class_coverage: pct})}
+    <h3>Oracles: judging answers without knowing the right one</h3>
+    ${tbl(R.oracles, [["oracle", "Oracle"], ["precision", "Precision"], ["recall", "Recall"], ["f1", "F1"], ["false_positive_rate", "False alarms"]],
+      {precision: pct, recall: pct, false_positive_rate: pct, f1: (v) => v?.toFixed(2)})}
+    <h3>Defect risk (soft-voting ensemble)</h3>
+    ${tbl(R.risk, [["function", "Function"], ["risk", "Risk"], ["loc", "LOC"], ["v(g)", "v(g)"]], {risk: pct})}
+    <h3>Planted bugs that some strategy missed</h3>
+    ${tbl(R.survivors, [["program", "Function"], ["change", "Change"], ["missed_by", "Missed by"]])}`;
+  $("zipBtn").onclick = () => (location.href = "/api/jobzip?id=" + S.job);
+}
+
+// ------------------------------------------------------------------ wiring
+function renderAll() { renderTabs(); renderEditor(); renderFunctions(); }
+$("openBtn").onclick = () => $("file").click();
+$("file").onchange = (e) => e.target.files[0] && openFile(e.target.files[0]);
+$("samples").onchange = (e) => { if (e.target.value) openSample(e.target.value); e.target.value = ""; };
+$("pasteBtn").onclick = () => {
+  S.programs.push({language: "python", code: "def grade(score):\n    if score < 0 or score > 100:\n        return \"invalid\"\n    if score > 90:\n        return \"A\"\n    if score >= 50:\n        return \"Pass\"\n    return \"Fail\"\n",
+                   origin: "new code", note: "", analysis: null, prev: null, tests: {}, history: [], dirty: true, fixedLines: []});
+  S.cur = S.programs.length - 1; renderAll(); $("code").focus();
+  toast("Type or paste code (the language is detected when you press Analyse). This example has a planted bug at 90.");
+};
+$("analyseBtn").onclick = async () => {
+  const p = P(); p.code = $("code").value;
+  if (p.origin === "new code") { const d = await api("detect", {code: p.code}); if (d.language) p.language = d.language; }
+  await analyse();
+};
+$("langSel").onchange = (e) => { P().language = e.target.value; P().dirty = true; renderAll(); };
+$("undoBtn").onclick = async () => { const p = P(); if (!p.history.length) return; p.code = p.history.pop(); p.fixedLines = []; $("code").value = p.code; await analyse(); };
+$("downloadBtn").onclick = () => { const p = P(); download((p.origin || "program").replace(/\.[^.]+$/, "") + EXT[p.language], new Blob([$("code").value])); };
+$("code").oninput = () => { const p = P(); p.code = $("code").value; if (!p.dirty) { p.dirty = true; renderNote(); } renderGutter(); };
+$("code").onscroll = () => ($("gutter").scrollTop = $("code").scrollTop);
+$("code").onkeydown = (e) => {
+  if (e.key === "Tab") { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText("    ", s, t.selectionEnd, "end"); t.oninput(); }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("analyseBtn").click(); }
+};
+$("fullBtn").onclick = fullRun;
+$("closeModal").onclick = () => ($("modal").style.display = "none");
+document.addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("dragging"); });
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dragging"); });
+document.addEventListener("drop", (e) => { e.preventDefault(); document.body.classList.remove("dragging"); if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); });
+
+(async function init() {
+  const s = await (await fetch("/api/samples")).json();
+  let group = null, html = '<option value="">Examples…</option>';
+  for (const x of s.samples) {
+    if (x.group !== group) { html += (group ? "</optgroup>" : "") + `<optgroup label="${esc(x.group)}">`; group = x.group; }
+    html += `<option value="${esc(x.path)}">${esc(x.path.split("/").pop())}</option>`;
+  }
+  $("samples").innerHTML = html + "</optgroup>";
+  const poll = async () => {
+    const st = await (await fetch("/api/status")).json();
+    const missing = Object.entries(st.compilers).filter(([, v]) => !v).map(([k]) => LANGS[k]);
+    $("status").textContent = (st.model === "ready" ? "risk model ready" : st.model === "loading" ? "loading risk model…" : "risk model " + st.model) +
+      (missing.length ? " · no compiler: " + missing.join(", ") : "");
+    if (st.model === "loading") setTimeout(poll, 2000);
+  };
+  poll(); renderAll();
+})();
+</script>
+</body>
+</html>

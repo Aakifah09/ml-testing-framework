@@ -65,10 +65,9 @@ def builtin_chart(path: Path) -> None:
 
 
 def benchmark_dot_chart(rows: list[dict], path: Path) -> None:
-    """Dot plot: mean mutation score per strategy and language over the 56 benchmark functions."""
+    """Dot plot: mean mutation score per strategy over the 28 Python benchmark functions."""
     fig, ax = plt.subplots(figsize=(5.6, 2.3), dpi=300)
-    for k, (language, color, label, dy) in enumerate((("python", S1, "Python", 0.12),
-                                                     ("picolisp", S2, "PicoLisp", -0.12))):
+    for k, (language, color, label, dy) in enumerate((("python", S1, "Python", 0.0),)):
         for i, s in enumerate(STRATEGIES):
             scores = [r["strategies"][s]["mutation_score"] for r in rows
                       if r["language"] == language and r["mutants"]]
@@ -84,7 +83,6 @@ def benchmark_dot_chart(rows: list[dict], path: Path) -> None:
     ax.grid(axis="x", color=GRID, linewidth=0.6, zorder=0)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
-    ax.legend(frameon=False, fontsize=8, loc="lower right")
     fig.tight_layout()
     fig.savefig(path, facecolor="white")
     plt.close(fig)
@@ -93,11 +91,10 @@ def benchmark_dot_chart(rows: list[dict], path: Path) -> None:
 def oracle_chart(path: Path) -> None:
     fig, ax = plt.subplots(figsize=(6.0, 2.6), dpi=300)
     names = list(ORACLE_F1)
-    width = 0.26
-    series = (("Built-in programs, written spec", S1), ("Python benchmark, mined", S2),
-              ("PicoLisp benchmark, mined", S3))
+    width = 0.36
+    series = (("Built-in programs, written spec", S1), ("Python benchmark, mined", S2))
     for k, (label, color) in enumerate(series):
-        xs = [i + (k - 1) * (width + 0.02) for i in range(len(names))]
+        xs = [i + (k - 0.5) * (width + 0.02) for i in range(len(names))]
         values = [ORACLE_F1[n][k] for n in names]
         bars = ax.bar(xs, values, width, color=color, label=label, zorder=3)
         for bar, v in zip(bars, values):
@@ -108,7 +105,7 @@ def oracle_chart(path: Path) -> None:
     ax.set_ylabel("F1 on unseen faults")
     ax.set_ylim(0, 1.12)
     _clean(ax)
-    ax.legend(frameon=False, fontsize=7.5, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.15))
+    ax.legend(frameon=False, fontsize=7.5, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.15))
     fig.tight_layout()
     fig.savefig(path, facecolor="white")
     plt.close(fig)
@@ -165,7 +162,7 @@ def pattern_diagram(path: Path) -> None:
     _box(ax, R, 6.2, W, 1.75, "Console / Report / MLflow", "Observer\nreceive pipeline events\n(events.json, run.log)")
     _box(ax, L, 3.3, W, 1.95, "Strategies", "Strategy\nRandom / ECP / Search / ML\nSingle model / Ensemble\nRule / Metamorphic / ML / Hybrid")
     _box(ax, M, 3.3, W, 1.95, "ModelAdapter", "Adapter\nSklearnAdapter\nPyTorchAdapter\nfit / predict / predict_proba")
-    _box(ax, R, 3.3, W, 1.95, "ProgramBase", "Adapter\nProgramAdapter (Python AST)\nPicoLispAdapter (interpreter)\nrun / mutants / facts")
+    _box(ax, R, 3.3, W, 1.95, "ProgramBase", "Adapter\nProgramAdapter (Python AST)\nScriptAdapter (input() scripts)\nrun / mutants / facts")
     _box(ax, M, 0.9, W, 1.5, "Ensemble (composite)", "EnsemblePredictor, HybridOracle\nis a member type and\ncontains many members")
     _arrow(ax, (M, 9.42), (L + W, 9.42), "reads")
     _arrow(ax, (M + W, 9.42), (R, 9.42), "create(name)")

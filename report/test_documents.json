@@ -1,0 +1,399 @@
+[
+ {
+  "document": "01_lab_manual.pdf",
+  "format": "PDF",
+  "python_programs": 3,
+  "other_languages": [],
+  "skipped": [],
+  "repairs": [
+   "indentation reconstructed from the code - please check"
+  ],
+  "strategies": {
+   "random": {
+    "tests": 200.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 0.815,
+    "mutation_score": 0.853
+   },
+   "equivalence": {
+    "tests": 12.333,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "search": {
+    "tests": 12.333,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 0.972
+   },
+   "ml": {
+    "tests": 11.667,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 0.95
+   }
+  },
+  "functions": [
+   "bmi_category",
+   "discount",
+   "leap_year"
+  ],
+  "crashing_functions": [],
+  "oracles": {
+   "rule": {
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.857
+   },
+   "metamorphic": {
+    "precision": 0.178,
+    "recall": 0.232,
+    "f1": 0.202
+   },
+   "ml": {
+    "precision": 0.347,
+    "recall": 0.848,
+    "f1": 0.492
+   },
+   "hybrid": {
+    "precision": 0.362,
+    "recall": 0.607,
+    "f1": 0.453
+   }
+  }
+ },
+ {
+  "document": "02_assignment_with_bugs.docx",
+  "format": "DOCX",
+  "python_programs": 4,
+  "other_languages": [],
+  "skipped": [],
+  "repairs": [],
+  "strategies": {
+   "random": {
+    "tests": 200.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 0.964,
+    "mutation_score": 1.0
+   },
+   "equivalence": {
+    "tests": 37.75,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "search": {
+    "tests": 39.5,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "ml": {
+    "tests": 45.5,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   }
+  },
+  "functions": [
+   "average",
+   "first_word",
+   "percentage",
+   "safe_divide"
+  ],
+  "crashing_functions": [],
+  "oracles": {
+   "rule": {
+    "precision": 0.918,
+    "recall": 0.443,
+    "f1": 0.597
+   },
+   "metamorphic": {
+    "precision": 0.945,
+    "recall": 0.687,
+    "f1": 0.795
+   },
+   "ml": {
+    "precision": 0.696,
+    "recall": 0.194,
+    "f1": 0.304
+   },
+   "hybrid": {
+    "precision": 0.914,
+    "recall": 0.423,
+    "f1": 0.578
+   }
+  }
+ },
+ {
+  "document": "03_tutorial_strings.md",
+  "format": "MD",
+  "python_programs": 2,
+  "other_languages": [
+   "picolisp"
+  ],
+  "skipped": [
+   "code block 4: language not supported (c)"
+  ],
+  "repairs": [],
+  "strategies": {
+   "random": {
+    "tests": 200.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 0.861,
+    "mutation_score": 1.0
+   },
+   "equivalence": {
+    "tests": 79.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "search": {
+    "tests": 85.5,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "ml": {
+    "tests": 85.5,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   }
+  },
+  "functions": [
+   "caesar",
+   "count_vowels"
+  ],
+  "crashing_functions": [],
+  "oracles": {
+   "rule": {
+    "precision": 1.0,
+    "recall": 0.464,
+    "f1": 0.634
+   },
+   "metamorphic": {
+    "precision": 1.0,
+    "recall": 0.386,
+    "f1": 0.557
+   },
+   "ml": {
+    "precision": 0.648,
+    "recall": 0.907,
+    "f1": 0.756
+   },
+   "hybrid": {
+    "precision": 1.0,
+    "recall": 0.386,
+    "f1": 0.557
+   }
+  }
+ },
+ {
+  "document": "04_notebook_numbers.ipynb",
+  "format": "IPYNB",
+  "python_programs": 1,
+  "other_languages": [],
+  "skipped": [],
+  "repairs": [],
+  "strategies": {
+   "random": {
+    "tests": 200.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "equivalence": {
+    "tests": 8.5,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "search": {
+    "tests": 8.5,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "ml": {
+    "tests": 8.5,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   }
+  },
+  "functions": [
+   "fibonacci",
+   "is_armstrong"
+  ],
+  "crashing_functions": [],
+  "oracles": {
+   "rule": {
+    "precision": 0.727,
+    "recall": 0.427,
+    "f1": 0.538
+   },
+   "metamorphic": {
+    "precision": 0.186,
+    "recall": 0.147,
+    "f1": 0.164
+   },
+   "ml": {
+    "precision": 0.481,
+    "recall": 0.667,
+    "f1": 0.559
+   },
+   "hybrid": {
+    "precision": 0.186,
+    "recall": 0.147,
+    "f1": 0.164
+   }
+  }
+ },
+ {
+  "document": "05_list_exercises.html",
+  "format": "HTML",
+  "python_programs": 3,
+  "other_languages": [],
+  "skipped": [],
+  "repairs": [],
+  "strategies": {
+   "random": {
+    "tests": 200.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "equivalence": {
+    "tests": 19.667,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "search": {
+    "tests": 15.333,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   },
+   "ml": {
+    "tests": 17.667,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 1.0
+   }
+  },
+  "functions": [
+   "remove_duplicates",
+   "rotate_left",
+   "second_largest"
+  ],
+  "crashing_functions": [],
+  "oracles": {
+   "rule": {
+    "precision": 0.789,
+    "recall": 0.361,
+    "f1": 0.496
+   },
+   "metamorphic": {
+    "precision": 0.789,
+    "recall": 0.361,
+    "f1": 0.496
+   },
+   "ml": {
+    "precision": 0.667,
+    "recall": 0.361,
+    "f1": 0.469
+   },
+   "hybrid": {
+    "precision": 0.789,
+    "recall": 0.361,
+    "f1": 0.496
+   }
+  }
+ },
+ {
+  "document": "06_exam_answers.txt",
+  "format": "TXT",
+  "python_programs": 1,
+  "other_languages": [
+   "picolisp"
+  ],
+  "skipped": [],
+  "repairs": [],
+  "strategies": {
+   "random": {
+    "tests": 200.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 0.885
+   },
+   "equivalence": {
+    "tests": 30.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 0.885
+   },
+   "search": {
+    "tests": 32.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 0.923
+   },
+   "ml": {
+    "tests": 33.0,
+    "branch_coverage": 1.0,
+    "class_coverage": 1.0,
+    "mutation_score": 0.923
+   }
+  },
+  "functions": [
+   "triangle_type"
+  ],
+  "crashing_functions": [],
+  "oracles": {
+   "rule": {
+    "precision": 0.667,
+    "recall": 0.444,
+    "f1": 0.533
+   },
+   "metamorphic": {
+    "precision": 0.35,
+    "recall": 0.389,
+    "f1": 0.368
+   },
+   "ml": {
+    "precision": 0.653,
+    "recall": 0.889,
+    "f1": 0.753
+   },
+   "hybrid": {
+    "precision": 0.654,
+    "recall": 0.472,
+    "f1": 0.548
+   }
+  }
+ },
+ {
+  "document": "07_scanned_page.pdf",
+  "format": "PDF",
+  "python_programs": 0,
+  "other_languages": [],
+  "skipped": [
+   "no text in the PDF (scanned image?) - run OCR first"
+  ],
+  "repairs": []
+ },
+ {
+  "document": "08_no_code.docx",
+  "format": "DOCX",
+  "python_programs": 0,
+  "other_languages": [],
+  "skipped": [
+   "no Python or PicoLisp code found"
+  ],
+  "repairs": []
+ }
+]

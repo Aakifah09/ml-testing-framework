@@ -98,15 +98,13 @@ def pipeline_figure(path: Path) -> None:
                                      color=MUTED, linewidth=0.8))
 
     accent = "#cde2fb"
-    box(0.4, 13.6, 9.2, 1.1, "External input: .py / .l source files,\nor documents (PDF, DOCX, MD, IPYNB, HTML)",
+    box(0.4, 13.6, 9.2, 1.1, "External input: Python (.py) source files,\nor documents (PDF, DOCX, MD, IPYNB, HTML)",
         fill="#f1f0ec")
     arrow(5, 13.6, 5, 13.1)
     box(0.4, 12.0, 9.2, 1.1, "Document extractor: find code, repair quotes,\nheaders, line numbers, indentation")
     arrow(5, 12.0, 5, 11.5)
-    box(1.0, 10.4, 3.8, 1.1, "Python adapter\nAST tracing, mutants")
-    box(5.2, 10.4, 3.8, 1.1, "PicoLisp adapter\ninterpreter, mutants")
-    arrow(2.9, 10.4, 4.3, 9.9)
-    arrow(7.1, 10.4, 5.7, 9.9)
+    box(1.0, 10.4, 8.0, 1.1, "Python adapter\nAST tracing, trace hook, mutants")
+    arrow(5, 10.4, 5, 9.9)
     box(1.0, 8.8, 8.0, 1.1, "Specification inference\nparameter types, ranges, boundaries, divisors", fill=accent)
     arrow(5, 8.8, 5, 8.3)
     box(1.0, 7.2, 8.0, 1.1, "Equivalence class partitioning\n< c, = c, > c, % m, string / list / relation classes",
@@ -130,13 +128,39 @@ def pipeline_figure(path: Path) -> None:
     plt.close(fig)
 
 
+def strategy_chart_python(rows: list[dict], path: Path) -> None:
+    """Mean mutation score per strategy for the 28 Python functions (mean tests per suite in brackets)."""
+    from statistics import mean
+    strategies = ["random", "equivalence", "search", "ml"]
+    names = {"random": "Random", "equivalence": "Equivalence\nclass (ECP)", "search": "Search", "ml": "ML-guided"}
+    fs = [r for r in rows if r["language"] == "python" and r["mutants"]]
+    scores = [mean(r["strategies"][s]["mutation_score"] for r in fs) for s in strategies]
+    tests = [mean(r["strategies"][s]["tests"] for r in rows if r["language"] == "python") for s in strategies]
+    fig, ax = plt.subplots(figsize=(3.4, 2.2), dpi=300)
+    bars = ax.bar(range(4), scores, 0.55, color=SUCCESS, zorder=3)
+    for bar, score, n in zip(bars, scores, tests):
+        ax.text(bar.get_x() + bar.get_width() / 2, score + 0.002, f"{score:.3f}\n({n:.0f} tests)", ha="center",
+                va="bottom", fontsize=6, color=INK)
+    ax.set_xticks(range(4))
+    ax.set_xticklabels([names[s] for s in strategies], fontsize=7)
+    ax.set_ylabel("Mean mutation score")
+    ax.set_ylim(0.90, 0.965)
+    ax.grid(axis="y", color=GRID, linewidth=0.6, zorder=0)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.set_title("Python: mutation score by strategy", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     data = json.loads((ROOT / "report" / "benchmark_results.json").read_text(encoding="utf-8"))
     rows = data["functions"]
     pipeline_figure(OUT / "fig1_pipeline.png")
     category_chart(rows, "python", "Python: generated test suites per category", OUT / "fig_python.png")
-    category_chart(rows, "picolisp", "PicoLisp: generated test suites per category", OUT / "fig_picolisp.png")
+    strategy_chart_python(rows, OUT / "fig_strategies_python.png")
     print("figures written to", OUT)
 
 

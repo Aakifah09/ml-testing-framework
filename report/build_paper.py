@@ -283,14 +283,13 @@ def abstract() -> None:
             "source file, or a document such as a PDF or Word file that contains code, it extracts the "
             "programs, infers parameter types and input ranges from the code, partitions every input domain "
             "into equivalence classes with boundary values, and then generates tests, predicts defect-proneness "
-            "and builds test oracles automatically. Python is supported through its abstract syntax tree, and "
-            "PicoLisp through an interpreter written for the framework, so that coverage tracing and mutation "
-            "work the same way in both languages. Oracles without a specification are obtained by mining "
+            "and builds test oracles automatically. Python functions are traced and mutated through their "
+            "abstract syntax tree. Oracles without a specification are obtained by mining "
             "likely invariants and equivalence-class rules from the program and by inferring metamorphic "
-            "relations. Seven design patterns organise the system into one pipeline. On a benchmark of 56 "
-            "functions in four categories, suites for 26 of 28 Python and 25 of 28 PicoLisp functions reached "
-            "full branch coverage and a mutation score of at least 0.8, and the equivalence-class strategy "
-            "matched or exceeded random testing with about one-eighth of the tests.", size=9, bold=True)
+            "relations. Seven design patterns organise the system into one pipeline. On a benchmark of 28 "
+            "Python functions in four categories, suites for 26 reached full branch "
+            "coverage and a mutation score of at least 0.8, and the equivalence-class strategy matched or "
+            "exceeded random testing with about one-eighth of the tests.", size=9, bold=True)
     q = doc.add_paragraph()
     q.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     q.paragraph_format.first_line_indent = Inches(0.17)
@@ -298,7 +297,7 @@ def abstract() -> None:
     r = q.add_run("Index Terms")
     r.bold, r.italic, r.font.size = True, True, Pt(9)
     runs(q, "— Automated Testing, Equivalence Class Partitioning, Mutation Testing, Test Oracle, "
-            "Defect Prediction, Design Patterns, PicoLisp", size=9, bold=True)
+            "Defect Prediction, Design Patterns, Python", size=9, bold=True)
 
 
 def body() -> None:
@@ -317,17 +316,15 @@ def body() -> None:
          "divisors it is tested against, split its domain into classes that the program should treat "
          "alike. The classes drive a dedicated test-generation strategy, a coverage metric, ML features and "
          "mined oracle rules.")
-    para("Because real teaching and research code is not written in one language only, the framework is "
-         "cross-language. Python functions are traced and mutated through their abstract syntax tree; "
-         "PicoLisp, a minimal Lisp dialect [20], is executed by an interpreter written for the framework, "
-         "which gives the same coverage, boundary and mutation information as for Python. The three testing "
-         "activities, test case generation, defect prediction and test oracle construction, share one "
-         "pipeline organised by Singleton, Factory, Strategy, Decorator, Observer, Adapter and Ensemble "
-         "patterns [4].")
+    para("Python functions are traced through the interpreter's trace hook and mutated through their "
+         "abstract syntax tree [20], which runs every input on the original and on each mutant and reports "
+         "the line of any crash. The three testing activities, test case generation, defect prediction and "
+         "test oracle construction, share one pipeline organised by Singleton, Factory, Strategy, Decorator, "
+         "Observer, Adapter and Ensemble patterns [4].")
     para("The contributions are: (1) specification inference and automatic equivalence class partitioning "
-         "for arbitrary Python and PicoLisp functions; (2) extraction of runnable programs from external "
+         "for arbitrary Python functions; (2) extraction of runnable programs from external "
          "documents; (3) oracles without specifications through mined invariants, equivalence-class rules "
-         "and inferred metamorphic relations; and (4) a cross-language evaluation over four function "
+         "and inferred metamorphic relations; and (4) an evaluation over four function "
          "categories.")
 
     heading("Related Work")
@@ -358,36 +355,31 @@ def body() -> None:
     figure(FIG / "fig1_pipeline.png", "Overall pipeline of the specification-free testing framework", width=3.2)
 
     subheading("A. Input Parser and Document Extractor")
-    para("The input may be source files (`.py`, `.l`), folders, or documents. For Python files, every "
+    para("The input may be Python source files (`.py`), folders, or documents. For Python files, every "
          "top-level function with parameters becomes a program under test; a script that reads `input()` and "
          "prints its results is wrapped into a function with one parameter per `input()` call, typed by its "
-         "`int(...)` or `float(...)` wrapper, and its printed text becomes the output. For PicoLisp files, "
-         "every `(de name (Args) ...)` definition is a program under test.")
+         "`int(...)` or `float(...)` wrapper, and its printed text becomes the output.")
     para("Documents are converted first. PDF text is read together with the position of each line, because "
          "PDF text carries no leading spaces and Python indentation must be rebuilt from where each line "
          "starts on the page. Word files are read paragraph by paragraph and table by table, since code is "
          "often pasted into a one-cell table. Code is separated from prose by its syntax, and the damage "
          "done by the document format is repaired: curly quotes and dashes, page headers, footers and "
          "numbers, printed line numbers and, as a last resort, indentation reconstructed from the code "
-         "itself. Programs in C, C++, Java or JavaScript are recognised and reported as skipped, and a "
+         "itself. Programs in other languages are recognised and reported as skipped, and a "
          "scanned PDF without text is reported as needing OCR.")
 
-    subheading("B. Language Adapters")
-    para("Each language is placed behind one Adapter interface: run an input with line, branch and "
+    subheading("B. Program Adapter")
+    para("Each function is placed behind one Adapter interface: run an input with line, branch and "
          "comparison tracing under an execution-step limit, list the faulty versions (mutants), and report "
-         "static facts. Python functions are traced with the interpreter's trace hook, and their mutants are "
+         "static facts. Functions are traced with the interpreter's trace hook, and their mutants are "
          "produced by AST transformations (relational, arithmetic and Boolean operator swaps, and integer "
-         "constants changed by one). PicoLisp programs run on an interpreter written in Python that "
-         "implements the commonly used language with PicoLisp semantics: dynamic binding, NIL as the only "
-         "false value, integer division truncating toward zero, and `for`, `do` and `loop` with conditional "
-         "exits. Its mutants swap `<`/`<=`/`>`, `+`/`-`, `and`/`or`, `if`/`ifn`, `=0`/`n0` and similar "
-         "operators. The strategies and oracles never know which language they are testing.")
+         "constants changed by one). A step limit stops endless loops. The strategies and oracles only see "
+         "the Adapter interface, so new program types can be added without changing them.")
 
     subheading("C. Specification Inference and Equivalence Class Partitioning")
     para("Parameter types come from annotations and default values when present, and otherwise from usage: "
          "`len(p)`, `p[i]` or `for x in p` indicate a sequence, `p.lower()` or iteration over characters a "
-         "string, `p % 4` a number, and `if p:` a flag; in PicoLisp, `(car L)`, `(chop S)` and `(+ N 1)` play "
-         "the same role. Input ranges come from the constants each parameter is compared with and the "
+         "string, `p % 4` a number, and `if p:` a flag. Input ranges come from the constants each parameter is compared with and the "
          "divisors it is tested against; facts of helper functions are merged into their callers. "
          "Table I lists the classes generated for each kind of parameter.")
     table("Equivalence classes derived from the code",
@@ -433,7 +425,7 @@ def body() -> None:
     subheading("F. Defect Prediction")
     para("Defect models (decision tree, SVM, random forest, neural network and a soft-voting ensemble) are "
          "trained on McCabe and Halstead metrics [18], [19] after deduplication, imputation and scaling. The "
-         "same metrics are computed for every external function, Python or PicoLisp, so the trained models "
+         "same metrics are computed for every external function, so the trained models "
          "can rank the user's own code by predicted defect risk.")
 
     subheading("G. Design Patterns and Integration Flow")
@@ -442,14 +434,14 @@ def body() -> None:
           [["Singleton", "shared configuration, seed and trained-model registry"],
            ["Factory", "creates loaders, models, strategies, oracles and modules by name"],
            ["Strategy", "interchangeable generation, prediction and oracle algorithms"],
-           ["Adapter", "one interface for sklearn/PyTorch models and for Python/PicoLisp programs"],
+           ["Adapter", "one interface for sklearn/PyTorch models and for external programs"],
            ["Decorator", "logging and timing around every pipeline stage"],
            ["Observer", "console, report and experiment-tracking listeners"],
            ["Ensemble", "soft/hard voting predictor and the hybrid oracle"]],
           [0.75, 2.6])
     para("The full pipeline operates as follows:", indent=False)
     numbered(["Sources and documents are read, and programs are extracted and saved as source files.",
-              "Each function is wrapped by its language adapter.",
+              "Each function is wrapped by the program adapter.",
               "Parameter types, ranges and equivalence classes are inferred from the code.",
               "Mutants are generated as faulty versions.",
               "Test suites are generated by the four strategies and written as pytest files.",
@@ -457,17 +449,16 @@ def body() -> None:
               "Defect models score the external functions, and all metrics are reported."])
 
     heading("Results")
-    para("This section presents the evaluation of the framework. Following the categories of cross-language "
+    para("This section presents the evaluation of the framework. Following the categories of "
          "test-generation studies, the functions were grouped into four categories: i) Pure / Deterministic, "
-         "ii) Data-structure heavy (lists), iii) Numeric / Edge-cases, and iv) String parsing. For each "
-         "language (Python and PicoLisp) we wrote 28 functions, 7 per category x 4 categories, with no "
-         "specification of any kind. A function counts as a *success* when the framework inferred its "
+         "ii) Data-structure heavy (lists), iii) Numeric / Edge-cases, and iv) String parsing. We wrote 28 "
+         "Python functions, 7 per category x 4 categories, with no specification of any kind. A function counts as a *success* when the framework inferred its "
          "inputs automatically, every generated regression test passes when re-run, and the equivalence-class "
          "suite reaches 100% branch coverage and a mutation score of at least 0.8 (the mutation criterion does "
          "not apply to the few functions whose code has no mutable operator). All runs use a budget of 200 "
          "executions per strategy and seed 42.")
 
-    subheading("A. Python")
+    subheading("A. Benchmark Results")
     para("*1) Test Case Generation Results:*", indent=False)
     para("Overall: 26/28 functions succeeded. All 28 suites reached 100% branch and line coverage. The two "
          "failures are below the mutation threshold: `max_of_three` (pure/deterministic, mutation score "
@@ -486,72 +477,48 @@ def body() -> None:
     para("This chart compares successes and failures for each function category in Python.")
     figure(FIG / "fig_python.png", "Performance graph: implementation using Python")
 
-    subheading("B. PicoLisp")
-    para("*1) Test Case Generation Results:*", indent=False)
-    para("Overall: 25/28 functions succeeded, again with 100% branch coverage for every suite. The failures "
-         "are `max-of-three` (0.57) and `max-in-list` (0.75), which have the same equivalent mutants as their "
-         "Python counterparts, and `triangle-type` (0.75 with ECP, while the search and ML-guided suites "
-         "reach 0.85). Fig. 4 shows tests generated for the PicoLisp function `check-sign`; the generated "
-         "pytest file calls the PicoLisp code through the interpreter.")
-    code_figure(["SUBJECT = load_callable('pure_deterministic.l',",
-                 "                        'check-sign')",
-                 "CASES = [((4,), 'positive'), ((-8,), 'negative'),",
-                 "         ((0,), 'zero'), ((-1,), 'negative'),",
-                 "         ((1,), 'positive')]"],
-                "Test cases generated for the PicoLisp function check-sign")
-    para("*2) Performance Graph:*", indent=False)
-    para("This chart compares successes and failures for each function category in PicoLisp.")
-    figure(FIG / "fig_picolisp.png", "Performance graph: implementation using PicoLisp")
-
-    subheading("C. Comparison of Generation Strategies")
-    para("Table III averages the 28 functions of each language. All guided strategies cover every class and "
-         "branch with about 24 tests, and the equivalence-class strategy obtains the highest mean mutation "
-         "score in both languages, slightly above random testing with 200 tests. Random testing leaves about "
-         "5% of the equivalence classes unexercised.")
+    subheading("B. Comparison of Generation Strategies")
+    para("Table III averages the 28 functions. All guided strategies cover every "
+         "class and branch with about 24 tests, and the equivalence-class strategy obtains the highest mean "
+         "mutation score, slightly above random testing with 200 tests; random testing leaves about 5% of the "
+         "equivalence classes unexercised.")
     table("Generation strategies on the benchmark (mean of 28 functions)",
-          ["Strategy", "Lang.", "Tests", "Branch", "Class cov.", "Mut. score"],
-          [["Random", "Python", "200", "1.000", "0.947", "0.930"],
-           ["ECP", "Python", "23.9", "1.000", "1.000", "0.947"],
-           ["Search", "Python", "23.8", "1.000", "1.000", "0.944"],
-           ["ML", "Python", "24.7", "1.000", "1.000", "0.933"],
-           ["Random", "PicoLisp", "200", "1.000", "0.947", "0.927"],
-           ["ECP", "PicoLisp", "24.1", "1.000", "1.000", "0.952"],
-           ["Search", "PicoLisp", "24.3", "1.000", "1.000", "0.939"],
-           ["ML", "PicoLisp", "25.7", "1.000", "1.000", "0.938"]],
-          [0.62, 0.62, 0.45, 0.52, 0.6, 0.6])
+          ["Strategy", "Tests", "Branch cov.", "Class cov.", "Mut. score"],
+          [["Random", "200", "1.000", "0.947", "0.930"],
+           ["ECP", "23.9", "1.000", "1.000", "0.947"],
+           ["Search", "23.8", "1.000", "1.000", "0.944"],
+           ["ML-guided", "24.7", "1.000", "1.000", "0.933"]],
+          [0.75, 0.55, 0.7, 0.7, 0.7])
 
-    subheading("D. Test Oracles without a Specification")
+    subheading("C. Test Oracles without a Specification")
     para("Table IV compares the oracles on unseen faults. With hand-written rules (the four built-in programs) "
          "the rule oracle reaches F1 0.940 without a single false alarm. Without any specification, the mined "
-         "rules keep a precision of 0.95-0.97 and a false-positive rate of at most 1%, but detect fewer faults, "
-         "because only properties that held on every observed execution are kept. The ML oracle has the "
-         "highest recall and F1 on the benchmark, at the cost of more false alarms (6.5-7.6%).")
+         "rules keep a high precision (0.95) and a false-positive rate of at most 1%, but "
+         "detect fewer faults, because only properties that held on every observed execution are kept. The ML "
+         "oracle has the highest recall and F1 on the Python benchmark, at the cost of more false alarms (6.5%).")
     table("Oracles on unseen faults (precision / recall / F1 / FPR)",
-          ["Oracle", "Written spec", "Python, mined", "PicoLisp, mined"],
-          [["Rule", "1.0/.89/.94/.00", ".95/.42/.57/.01", ".97/.43/.58/.01"],
-           ["Metamorphic", ".88/.64/.74/.04", ".67/.27/.35/.04", ".80/.22/.34/.02"],
-           ["ML", ".75/.69/.72/.09", ".77/.58/.65/.07", ".78/.58/.66/.08"],
-           ["Hybrid", ".99/.72/.84/.00", ".99/.32/.46/.00", ".96/.34/.50/.01"]],
-          [0.75, 0.87, 0.87, 0.87])
+          ["Oracle", "Written spec", "Mined (no spec)"],
+          [["Rule", "1.0/.89/.94/.00", ".95/.42/.57/.01"],
+           ["Metamorphic", ".88/.64/.74/.04", ".67/.27/.35/.04"],
+           ["ML", ".75/.69/.72/.09", ".77/.58/.65/.07"],
+           ["Hybrid", ".99/.72/.84/.00", ".99/.32/.46/.00"]],
+          [0.9, 1.2, 1.2])
 
-    subheading("E. Documents as Input")
+    subheading("D. Documents as Input")
     para("Three documents were used as input without any preparation: a four-page lab manual PDF with page "
-         "headers, page numbers, sample output, a C program and PicoLisp code; a Word assignment with code in "
+         "headers, page numbers, sample output and a C program; a Word assignment with code in "
          "paragraphs and in a table, tab indentation and smart quotes; and Markdown notes containing a Java "
-         "block. The extractor recovered 12 programs (9 Python, one of them an `input()` script, and 3 "
-         "PicoLisp), skipped the C and Java code with a message, and all 2,998 generated regression tests "
-         "passed. On these programs the equivalence-class strategy covered every class with 17 tests per "
-         "suite against 93.5% for random testing with 200 tests, and raised the mutation score from 0.900 "
-         "to 0.921.")
+         "block. The extractor recovered all 9 Python programs, one of them an `input()` script, repaired "
+         "their indentation and quotes, and every generated regression test passed when re-run.")
 
-    subheading("F. Built-in Programs and Defect Prediction")
+    subheading("E. Built-in Programs and Defect Prediction")
     para("On the four built-in programs (triangle, days_in_month, gcd, insertion_sort), the ML-guided "
          "strategy reached a mutation score of 0.946 with 23 tests, against 0.873 for random testing with 200 "
          "tests; all guided strategies covered every branch. Table V gives the defect models on the "
          "synthetic NASA-style data set (2,000 modules, 20 metrics, 20.1% defective). The SVM obtains the best "
          "F1 and the neural network the best ROC-AUC; the random forest has the highest accuracy but low "
          "recall, which confirms that accuracy is misleading for imbalanced defect data [11]. The trained "
-         "models also ranked the 12 functions extracted from the documents by defect risk.")
+         "models also ranked the functions extracted from the documents by defect risk.")
     table("Defect prediction results",
           ["Model", "Acc.", "Prec.", "Recall", "F1", "ROC-AUC"],
           [["Decision Tree", "0.740", "0.399", "0.570", "0.469", "0.704"],
@@ -562,15 +529,13 @@ def body() -> None:
           [1.0, 0.45, 0.45, 0.48, 0.45, 0.55])
 
     heading("Limitations of the Study")
-    para("The benchmark contains small, deterministic functions in four categories, seven per category and "
-         "language, and each experiment uses a single seed, so the results show feasibility rather than "
+    para("The benchmark contains small, deterministic functions in four categories, seven per category, and each experiment uses a single seed, so the results show feasibility rather than "
          "statistical significance. Stateful classes, methods and functions with variable arguments were "
          "excluded. Mutation scores are lowered by equivalent mutants, which the framework does not detect. "
          "Rules and relations mined from the program under test detect changes of behaviour, such as "
          "regressions and injected faults, but cannot reveal that the original program was already wrong. "
          "Parameters used only through local variables receive generic ranges unless a small JSON file "
-         "specifies them. The PicoLisp interpreter implements the commonly used language, without dotted "
-         "pairs, property lists or object-oriented features. Document extraction is heuristic, scanned PDFs "
+         "specifies them. Only Python is supported. Document extraction is heuristic, scanned PDFs "
          "require OCR, and the defect models are trained on synthetic data, so their scores rank functions "
          "rather than estimate defect rates.")
 
@@ -578,14 +543,14 @@ def body() -> None:
     para("Our framework demonstrates that ML-based automated testing does not have to be tied to a fixed set "
          "of programs with hand-written specifications. By inferring input domains and equivalence classes "
          "from the code, extracting programs from documents, and mining oracles from program behaviour, it "
-         "tests arbitrary Python and PicoLisp functions end to end: on 56 functions, 51 met the strict success "
-         "criterion, every suite reached full branch coverage, and the equivalence-class strategy achieved "
-         "the best mutation score with about one-eighth of the tests needed by random testing. The design "
-         "patterns made the extension possible without changing the existing modules: a new language is one "
-         "more Adapter, and a new strategy one more registered class.")
-    para("Several directions remain. Detecting equivalent mutants would make mutation scores more "
-         "informative. Further languages, such as JavaScript or Java, can be added through the same adapter "
-         "interface. Combining the equivalence classes with language models, for example to name classes or "
+         "tests arbitrary Python functions end to end: 26 of 28 Python functions met the strict success "
+         "criterion with full branch coverage, and the equivalence-class strategy achieved the best mutation "
+         "score with about one-eighth of the tests needed by random testing. The design "
+         "patterns made the extension possible without changing the existing modules: a new program type is "
+         "one more Adapter, and a new strategy one more registered class.")
+    para("Several directions remain. Support for further languages through new Adapters is a natural "
+         "extension. Detecting "
+         "equivalent mutants would make mutation scores more informative. Combining the equivalence classes with language models, for example to name classes or "
          "propose expected outputs from function descriptions, could strengthen the mined oracles. "
          "Experiments with several seeds, larger real-world projects and real defect data such as KC1 would "
          "strengthen the evaluation, and a web interface or IDE plug-in would make the tool accessible to "
@@ -633,7 +598,8 @@ REFERENCES = [
     "T. J. McCabe, “A complexity measure,” *IEEE Trans. Software Engineering*, vol. SE-2, no. 4, "
     "pp. 308–320, 1976.",
     "M. H. Halstead, *Elements of Software Science*. New York, NY, USA: Elsevier North-Holland, 1977.",
-    "A. Burger, “PicoLisp reference,” Software Lab. [Online]. Available: https://software-lab.de/doc/ref.html",
+    "Python Software Foundation, “ast — Abstract syntax trees,” Python 3 documentation. [Online]. "
+    "Available: https://docs.python.org/3/library/ast.html",
     "M. D. Ernst et al., “The Daikon system for dynamic detection of likely invariants,” *Science of "
     "Computer Programming*, vol. 69, no. 1–3, pp. 35–45, 2007.",
 ]

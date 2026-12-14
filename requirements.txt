@@ -8,5 +8,4 @@ python-docx    # Word .docx
 # optional
 torch    # enables the torch_mlp model (PyTorchAdapter)
 # mlflow # enables the "mlflow" observer
-streamlit>=1.57
 ziglang>=0.12            # C and C++ compiler used to test C/C++ code (no system install needed)

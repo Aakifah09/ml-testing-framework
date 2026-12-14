@@ -1,4 +1,4 @@
-"""Builds the documents used to test the upload page (streamlit_app.py) and the --source option.
+"""Builds the documents used to test the web workbench (web_app.py) and the --source option.
 
 One document per supported format, each made to exercise something specific:
 page furniture and printed line numbers in a PDF, curly quotes and code in a table in Word,

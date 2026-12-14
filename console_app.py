@@ -1,6 +1,6 @@
 """Terminal version of the upload page: choose a document or code file, see the code found,
 explain what each function does, test it, and read a summary (tests, crashes, undetected bugs, defect risk, oracles).
-Languages: Python, PicoLisp, Common Lisp (simple, translated to PicoLisp), Java, C, C++ and Prolog.
+Languages: Python, Java, C and C++.
 
     python console_app.py                      # asks for a file
     python console_app.py path/to/file.pdf     # tests that file straight away
@@ -23,8 +23,8 @@ from mltest.programs.external import extraction_folder
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results" / "console"
 SAMPLES = sorted((ROOT / "examples" / "test_documents").glob("0*_*"))
-SUPPORTED = {".pdf", ".docx", ".md", ".txt", ".ipynb", ".html", ".htm", ".py", ".l", ".java", ".c", ".h", ".cpp",
-             ".cc", ".cxx", ".hpp", ".pl", ".pro", ".prolog", ".lisp", ".lsp", ".cl"}
+SUPPORTED = {".pdf", ".docx", ".md", ".txt", ".ipynb", ".html", ".htm", ".py", ".java", ".c", ".h", ".cpp",
+             ".cc", ".cxx", ".hpp"}
 pd.set_option("display.width", 160)
 pd.set_option("display.max_colwidth", 60)
 
@@ -59,7 +59,7 @@ def choose_file(argv: list[str]) -> Path | None:
 
 def show_code(source: Path) -> bool:
     heading("1. Code found")
-    if source.suffix.lower() in (".py", ".l"):
+    if source.suffix.lower() == ".py":
         print(f"{source.name}: source file\n")
         print(source.read_text(encoding="utf-8"))
         return True
@@ -69,7 +69,7 @@ def show_code(source: Path) -> bool:
         print(f"\n--- {program.language}, page {program.page} " + "-" * 40)
         print(program.code.rstrip())
     if not report.programs:
-        print("\nNo Python or PicoLisp code was found. Scanned PDFs need OCR first.")
+        print("\nNo Python code was found. Scanned PDFs need OCR first.")
     return bool(report.programs)
 
 
@@ -299,7 +299,7 @@ def main(argv: list[str]) -> int:
         return 1
     import multilang
     blocks = multilang.find_code(source)
-    if any(b.language in multilang.POLYGLOT or b.language == "commonlisp" for b in blocks):
+    if any(b.language in multilang.POLYGLOT for b in blocks):
         return multi_language(source, blocks, ask=not argv)
     if not show_code(source):
         return 1
@@ -312,9 +312,9 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-# ============================================================================ Java, C, C++, Prolog, Common Lisp
+# ============================================================================ Java, C, C++
 def multi_language(source: Path, blocks: list, ask: bool) -> int:
-    """Documents or files with Java, C, C++, Prolog or Common Lisp code (Python and PicoLisp parts too)."""
+    """Documents or files with Java, C or C++ code (Python parts too)."""
     import time
     import multilang
     from mltest.programs.polyglot import engine, languages as L, runner
@@ -326,7 +326,7 @@ def multi_language(source: Path, blocks: list, ask: bool) -> int:
     print(f"{source.name}: {len(blocks)} program(s) in "
           + ", ".join(sorted({L.LANG_NAMES[b.language] for b in blocks})))
     for b in blocks:
-        note = "  (Common Lisp, translated to PicoLisp)" if b.language == "commonlisp" else ""
+        note = ""
         print(f"\n--- {L.LANG_NAMES[b.language]} -> {b.path.relative_to(ROOT)}{note} " + "-" * 20)
         print(b.code.rstrip())
 
@@ -341,7 +341,7 @@ def multi_language(source: Path, blocks: list, ask: bool) -> int:
 
     heading("2. Understanding the code (inputs, input groups, behaviour)")
     programs = {}
-    for path in framework_files:                       # Python / PicoLisp: the framework's understanding step
+    for path in framework_files:                       # Python: the framework's understanding step
         programs.update(understand(path, show_heading=False))
     reports = []
     for f in funcs:
@@ -377,14 +377,14 @@ def multi_language(source: Path, blocks: list, ask: bool) -> int:
     run_dir = None
     if framework_files and (not ask or input("\nRun the tests? [Y/n] ").strip().lower() in ("", "y", "yes")):
         run_dir = run_many(framework_files)
-    heading("4. Results in plain words" if not framework_files else "4. Results: Java / C / C++ / Prolog")
+    heading("4. Results in plain words" if not framework_files else "4. Results: Java / C / C++")
     good = [r for r in reports if not r.error]
     if good:
         _poly_summary(good, folder)
     elif not framework_files:
-        print("   No Java, C, C++ or Prolog function could be tested.")
+        print("   No Java, C or C++ function could be tested.")
     if run_dir is not None:
-        summary(run_dir, programs, "5. Results: Python / PicoLisp / Lisp")
+        summary(run_dir, programs, "5. Results: Python")
     print(f"\nExtracted code and test files: {folder}")
     return 0
 
@@ -400,8 +400,8 @@ def _describe_param(f, p) -> str:
 
 
 def run_many(files: list[Path]) -> Path | None:
-    """Run the framework on several extracted Python / PicoLisp files."""
-    heading("3. Testing the Python / PicoLisp code (about 30-60 seconds)")
+    """Run the framework on several extracted Python files."""
+    heading("3. Testing the Python code (about 30-60 seconds)")
     command = [sys.executable, "-m", "mltest", "--output", str(RESULTS), "--examples", "1"]
     for f in files:
         command += ["-s", str(f)]

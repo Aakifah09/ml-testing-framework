@@ -1,8 +1,8 @@
-"""Finds code in Python, PicoLisp, Common Lisp, Java, C, C++ and Prolog inside documents or source files,
-and runs the multi-language engine on the Java, C, C++ and Prolog functions.
+"""Finds code in Python, Java, C and C++ inside documents or source files,
+and runs the multi-language engine on the Java, C and C++ functions.
 
-Used by console_app.py. Python and PicoLisp code (and Common Lisp, translated to PicoLisp) still goes to the
-main framework; Java, C, C++ and Prolog go to mltest.programs.polyglot.
+Used by console_app.py and the web app. Python code goes to the main framework;
+Java, C and C++ go to mltest.programs.polyglot.
 """
 from __future__ import annotations
 
@@ -13,8 +13,9 @@ from pathlib import Path
 from mltest.programs.polyglot import languages as L
 
 DOCS = {".pdf", ".docx", ".txt", ".md", ".html", ".htm", ".ipynb"}
-FRAMEWORK = {"python", "picolisp", "commonlisp"}
-POLYGLOT = {"java", "c", "cpp", "prolog"}
+FRAMEWORK = {"python"}
+POLYGLOT = {"java", "c", "cpp"}
+LANGUAGES = FRAMEWORK | POLYGLOT          # PicoLisp, Common Lisp and Prolog are not supported
 
 
 @dataclass
@@ -42,6 +43,20 @@ def _split_mixed(lines: list[str]) -> list[list[str]]:
 
 
 def find_code(path: Path) -> list[Block]:
+    """Java / C / C++ blocks from this module's scanner; Python from mltest.programs.documents, which also repairs
+    PDF indentation, printed line numbers, page headers and curly quotes (and keeps a block only if it parses)."""
+    blocks = [b for b in _find_code(path) if b.language in LANGUAGES]
+    if path.suffix.lower() not in DOCS:
+        return blocks
+    import tempfile
+    from mltest.programs.documents import extract_programs
+    report = extract_programs(path, tempfile.mkdtemp(prefix="mltest_extract_"))
+    python = [Block("python", p.code, f"{path.name}, page {p.page}" if p.page else path.name)
+              for p in report.programs if p.language == "python"]
+    return [b for b in blocks if b.language != "python"] + python
+
+
+def _find_code(path: Path) -> list[Block]:
     suffix = path.suffix.lower()
     if suffix in L.EXTENSIONS:
         lang = L.EXTENSIONS[suffix]

@@ -5,3 +5,5 @@ results/
 mlruns/
 *.egg-info/
 ~$*
+report/demo/work/
+report/~*.tmp

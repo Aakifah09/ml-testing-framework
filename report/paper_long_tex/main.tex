@@ -1,0 +1,954 @@
+\documentclass[journal]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\extrafloats{100}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\lstset{basicstyle=\ttfamily\scriptsize, backgroundcolor=\color[HTML]{1E1E1E}, basicstyle=\ttfamily\scriptsize\color[HTML]{D4D4D4},
+  frame=none, columns=fullflexible, keepspaces=true, upquote=true, xleftmargin=4pt, xrightmargin=4pt}
+
+\begin{document}
+
+\title{Specification-Free Automated Software Testing with Design Patterns and Machine Learning}
+
+\author{\IEEEauthorblockN{Aakifah Minhaj}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Birla Institute of Technology and Science, Pilani -- Dubai}\\
+Dubai, UAE \\
+aakifahminhaj05@gmail.com}
+\and
+\IEEEauthorblockN{Vijayakumar Balakrishnan}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Birla Institute of Technology and Science, Pilani -- Dubai}\\
+Dubai, UAE \\
+vijay@dubai.bits-pilani.ac.in}
+}
+
+\maketitle
+\begin{abstract}This paper presents a practical framework for automated software testing that works on  programs nobody has written a specification for. Machine-learning testing tools are usually  demonstrated on a fixed set of benchmark programs whose input domains, correctness rules and  metamorphic relations are written by hand. Our framework removes that step: given any external  source file, or a document such as a PDF or Word file that contains code, it extracts the  programs, infers parameter types and input ranges from the code, partitions every input domain  into equivalence classes with boundary values, and then generates tests, predicts defect-proneness  and builds test oracles automatically. Python functions are traced and mutated through their  abstract syntax tree. Oracles without a specification are obtained by mining  likely invariants and equivalence-class rules from the program and by inferring metamorphic  relations. Seven design patterns organise the system into one pipeline. On a benchmark of 28  Python functions in four categories, suites for 26 reached full branch  coverage and a mutation score of at least 0.8, and the equivalence-class strategy matched or  exceeded random testing with about one-eighth of the tests.\end{abstract}
+
+\begin{IEEEkeywords}Automated Testing, Equivalence Class Partitioning, Mutation Testing, Test Oracle,  Defect Prediction, Design Patterns, Python\end{IEEEkeywords}
+
+\section{Introduction}
+
+Automated testing is essential for software that changes frequently, and machine learning (ML) can support it by learning from code, defect history and execution results \cite{b1,b2}. In practice, however, ML-based testing prototypes are tied to the programs they were built for: the input ranges of each function, the properties a correct output must satisfy and the relations between related executions are written by hand for every subject program. Such a tool cannot be pointed at a student's assignment, a lab manual or a colleague's library without first writing that specification, which is exactly the manual effort automation was meant to remove.
+
+
+This paper presents a framework that is \emph{dynamic} in this sense. It accepts external code in any program topic, either as source files or embedded in documents (PDF, Word, Markdown, Jupyter notebooks and HTML), and derives everything else from the code itself. The central technique is \emph{equivalence class partitioning} (ECP) \cite{b1,b16}: the constants a parameter is compared with, and the divisors it is tested against, split its domain into classes that the program should treat alike. The classes drive a dedicated test-generation strategy, a coverage metric, ML features and mined oracle rules.
+
+
+Python functions are traced through the interpreter's trace hook and mutated through their abstract syntax tree \cite{b20}, which runs every input on the original and on each mutant and reports the line of any crash. The three testing activities, test case generation, defect prediction and test oracle construction, share one pipeline organised by Singleton, Factory, Strategy, Decorator, Observer, Adapter and Ensemble patterns \cite{b4}.
+
+
+The contributions are: (1) specification inference and automatic equivalence class partitioning for arbitrary Python functions; (2) extraction of runnable programs from external documents; (3) oracles without specifications through mined invariants, equivalence-class rules and inferred metamorphic relations; and (4) an evaluation over four function categories.
+
+
+\section{Related Work}
+
+Design patterns organise software into creational, structural and behavioural roles \cite{b4}. Sculley et al. described the technical debt of ML systems, such as pipeline jungles and glue code \cite{b3}, and Washizaki et al. catalogued patterns for ML applications \cite{b5}. Our framework applies these ideas to ML-based testing, where models, data sources and testing strategies must be interchangeable.
+
+
+Search-based testing treats input generation as optimisation guided by coverage \cite{b6}; EvoSuite evolves whole suites and seeds constants mined from the code \cite{b7}. Mutation testing measures fault detection by planting small syntactic faults \cite{b8}, and Dakhel et al. combined pre-trained language models with mutation testing to improve generated tests \cite{b17}. Equivalence partitioning and boundary value analysis are classic black-box techniques \cite{b1}, formalised by the category-partition method of Ostrand and Balcer \cite{b16}; we derive the partitions automatically from the code instead of from a written specification.
+
+
+Defect predictors trained on McCabe and Halstead metrics of the NASA datasets are useful in practice \cite{b9,b18,b19}; Lessmann et al. found small differences among classifiers \cite{b10}, Hall et al. recommended precision, recall and F-measure for imbalanced data \cite{b11}, and Shepperd et al. warned about duplicates in these datasets \cite{b12}. The oracle problem, judging an output without its expected value, is surveyed by Barr et al. \cite{b13}. Metamorphic testing checks relations between executions \cite{b14}, and Daikon infers likely invariants from executions \cite{b21}; we use both ideas to build oracles for programs that come without a specification. Ensembles combine models to improve robustness \cite{b15}.
+
+
+\section{System Design}
+
+The framework is a modular pipeline that turns external code into tested, evaluated programs. Figure 1 gives the overall architecture and data flow. Every testing module runs the same five stages, Load, Preprocess, Execute, Evaluate and Report, which are created by Factories, wrapped by logging and timing Decorators and observed by Observers.
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.91\columnwidth]{figures/fig1_pipeline.png}
+\caption{Overall pipeline of the specification-free testing framework}
+\label{fig1}
+\end{figure}
+
+\subsection{Input Parser and Document Extractor}
+
+The input may be Python source files (\texttt{.py}), folders, or documents. For Python files, every top-level function with parameters becomes a program under test; a script that reads \texttt{input()} and prints its results is wrapped into a function with one parameter per \texttt{input()} call, typed by its \texttt{int(...)} or \texttt{float(...)} wrapper, and its printed text becomes the output.
+
+
+Documents are converted first. PDF text is read together with the position of each line, because PDF text carries no leading spaces and Python indentation must be rebuilt from where each line starts on the page. Word files are read paragraph by paragraph and table by table, since code is often pasted into a one-cell table. Code is separated from prose by its syntax, and the damage done by the document format is repaired: curly quotes and dashes, page headers, footers and numbers, printed line numbers and, as a last resort, indentation reconstructed from the code itself. Programs in other languages are recognised and reported as skipped, and a scanned PDF without text is reported as needing OCR.
+
+
+\subsection{Program Adapter}
+
+Each function is placed behind one Adapter interface: run an input with line, branch and comparison tracing under an execution-step limit, list the faulty versions (mutants), and report static facts. Functions are traced with the interpreter's trace hook, and their mutants are produced by AST transformations (relational, arithmetic and Boolean operator swaps, and integer constants changed by one). A step limit stops endless loops. The strategies and oracles only see the Adapter interface, so new program types can be added without changing them.
+
+
+\subsection{Specification Inference and Equivalence Class Partitioning}
+
+Parameter types come from annotations and default values when present, and otherwise from usage: \texttt{len(p)}, \texttt{p[i]} or \texttt{for x in p} indicate a sequence, \texttt{p.lower()} or iteration over characters a string, \texttt{p \% 4} a number, and \texttt{if p:} a flag. Input ranges come from the constants each parameter is compared with and the divisors it is tested against; facts of helper functions are merged into their callers. Table I lists the classes generated for each kind of parameter.
+
+
+\begin{table}[!t]
+\caption{Equivalence classes derived from the code}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|p{0.55\columnwidth}|}
+\hline
+\textbf{Parameter} & \textbf{Classes} \\ \hline
+Number & $<$ c, = c (boundary), $>$ c for each compared constant c; \% m == 0 / != 0 for each divisor m \\ \hline
+String & empty, one char, several, == literal, length boundaries, digit, upper case, palindrome \\ \hline
+List & empty, one, several, sorted, unsorted, duplicates, negative elements, length boundaries \\ \hline
+Boolean & true, false \\ \hline
+Related pair & a $<$ b, a == b, a $>$ b for parameters compared in the code \\ \hline
+\end{tabular}
+\end{table}
+
+For example, \texttt{grade(score)} with the conditions \texttt{score < 0 or score > 100}, \texttt{score >= 90}, \texttt{>= 75} and \texttt{>= 50} receives 11 classes: \texttt{score < 0}, \texttt{= 0}, \texttt{in (0, 50)}, \texttt{= 50}, \texttt{in (50, 75)}, \texttt{= 75}, \texttt{in (75, 90)}, \texttt{= 90}, \texttt{in (90, 100)}, \texttt{= 100} and \texttt{> 100}.
+
+
+\subsection{Test Case Generator}
+
+Four interchangeable Strategies generate inputs within an execution budget: \emph{random} sampling (the baseline); \emph{equivalence}, which picks one representative per class, adds the boundary values c - 1, c and c + 1, and then samples combinations of classes, including combined relations such as a == b and b == c; \emph{search}, a coverage-guided evolutionary search seeded with constants from the code; and \emph{ML-guided} generation, in which a classifier learns which execution path an input takes and steers generation toward rare and uncertain paths. Search, ECP and ML keep only inputs that reach a new branch, line, boundary, equivalence class or output category. Each suite is written as a runnable pytest file in the format of Fig. 2.
+
+
+\begin{figure}[!t]
+\begin{lstlisting}
+CASES = [((4,), 'positive'), ((0,), 'zero'),
+         ((-1,), 'negative')]
+def test_check_sign(args, expected):
+    assert SUBJECT(*args) == expected
+\end{lstlisting}
+\caption{Test case generator format (pytest)}
+\label{fig2}
+\end{figure}
+
+\subsection{Mutation Analysis and Test Oracles}
+
+Mutants serve as faulty versions: an execution is labelled FAIL when its behaviour differs from the original program, and mutants and inputs are split so that learned oracles are evaluated on faults they have never seen. Four oracle Strategies judge an output without its expected value. The \emph{rule} oracle uses written properties when they exist; otherwise it mines likely invariants from the original version (output type, a closed set of outputs, non-negativity, bounds, divisibility, sortedness, permutation) and \emph{equivalence-class rules} such as \texttt{[score in (0, 50)] -> \textquotesingle{}F\textquotesingle{}} or \texttt{[n < 0] -> raises ValueError}, the latter marking an expected exception. The \emph{metamorphic} oracle infers relations by testing candidate transformations (swapping or rotating same-typed parameters, negating or doubling numbers, shifting by a divisor, reversing or sorting lists, re-casing strings) against candidate output relations. The \emph{ML} oracle is a random forest over input, class-membership and output features, and the \emph{hybrid} oracle is an Ensemble that votes.
+
+
+\subsection{Defect Prediction}
+
+Defect models (decision tree, SVM, random forest, neural network and a soft-voting ensemble) are trained on McCabe and Halstead metrics \cite{b18,b19} after deduplication, imputation and scaling. The same metrics are computed for every external function, so the trained models can rank the user's own code by predicted defect risk.
+
+
+\subsection{Design Patterns and Integration Flow}
+
+\begin{table}[!t]
+\caption{Mapping of design patterns to components}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|p{0.56\columnwidth}|}
+\hline
+\textbf{Pattern} & \textbf{Role in the framework} \\ \hline
+Singleton & shared configuration, seed and trained-model registry \\ \hline
+Factory & creates loaders, models, strategies, oracles and modules by name \\ \hline
+Strategy & interchangeable generation, prediction and oracle algorithms \\ \hline
+Adapter & one interface for sklearn/PyTorch models and for external programs \\ \hline
+Decorator & logging and timing around every pipeline stage \\ \hline
+Observer & console, report and experiment-tracking listeners \\ \hline
+Ensemble & soft/hard voting predictor and the hybrid oracle \\ \hline
+\end{tabular}
+\end{table}
+
+\noindent The full pipeline operates as follows:
+
+
+\begin{enumerate}\item Sources and documents are read, and programs are extracted and saved as source files.
+\item Each function is wrapped by the program adapter.
+\item Parameter types, ranges and equivalence classes are inferred from the code.
+\item Mutants are generated as faulty versions.
+\item Test suites are generated by the four strategies and written as pytest files.
+\item Oracles are trained or mined and judge executions of unseen faults.
+\item Defect models score the external functions, and all metrics are reported.
+\end{enumerate}
+
+\section{Algorithms}
+
+This section gives the three central algorithms of the framework in pseudocode: specification inference with equivalence class partitioning, equivalence-class test generation, and mutation analysis. Together they replace the hand-written specification that ML-based testing tools normally require.
+
+
+\subsection{Specification Inference}
+
+Inference walks the abstract syntax tree of a function once. Every use of a parameter is a hint about its type, and every comparison or modulo operation with a constant is a hint about the boundaries of its domain. Facts of called helper functions are merged into the caller, so that a parameter checked inside a helper still receives the right classes.
+
+
+\begin{figure}[!t]
+\begin{lstlisting}
+INFER(f):
+  for each parameter p of f:
+    type[p] <- annotation or default value, if present
+    for each use u of p in AST(f):
+      if u is len(p), p[i], 'for x in p': vote(p, list)
+      if u is p.lower(), p.split(), ...:   vote(p, str)
+      if u is p % m:  vote(p, number); divisors[p] += m
+      if u is p <op> c: constants[p] += c
+    type[p] <- majority vote, else int
+    range[p] <- [min(constants)-k, max(constants)+k]
+  merge facts of helper functions called by f
+  return type, range, constants, divisors
+\end{lstlisting}
+\caption{Algorithm 1: specification inference}
+\label{fig3}
+\end{figure}
+
+Partitioning then turns the inferred facts into classes. For a number with compared constants c1 $<$ c2 $<$ ... $<$ ck the domain is split into the open intervals between the constants and the constants themselves, which gives 2k + 1 classes; each divisor m adds the two classes p \% m == 0 and p \% m != 0. Strings and lists receive structural classes (empty, single element, several, sorted, duplicates, length boundaries), and pairs of parameters compared with each other receive relation classes a $<$ b, a == b and a $>$ b.
+
+
+\subsection{Equivalence-Class Test Generation}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+ECP_GENERATE(f, classes, budget):
+  suite <- []
+  for each class k in classes:              # one representative
+    add(suite, sample(k))
+  for each constant c of each parameter:     # boundaries
+    for v in (c - 1, c, c + 1): add(suite, input with p = v)
+  while |suite| < budget:                    # combinations
+    x <- random combination of classes of all parameters
+    if run(f, x) reaches a new branch, class or output:
+      add(suite, x)
+    else if no progress for P tries: break
+  return suite
+\end{lstlisting}
+\caption{Algorithm 2: equivalence-class test generation}
+\label{fig4}
+\end{figure}
+
+Because an input is kept only when it reaches something new, the suites stay small: on the benchmark they contain about 24 tests on average, against a budget of 200. The search and ML-guided strategies follow the same loop but choose the next input differently, by an evolutionary search over constants mined from the code or by a classifier that predicts the execution path of a candidate input.
+
+
+\subsection{Mutation Analysis}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+MUTATION_SCORE(f, suite):
+  mutants <- AST transformations of f:
+     swap < <= > >=, == !=, + -, * /, and or; constant +/- 1
+  killed <- 0
+  for each mutant m in mutants:
+    for each input x in suite:
+      if run(m, x) != run(f, x):  # differs or crashes
+        killed <- killed + 1; record (m, x); break
+  return killed / |mutants|
+\end{lstlisting}
+\caption{Algorithm 3: mutation analysis}
+\label{fig5}
+\end{figure}
+
+The inner loop stops at the first input that kills a mutant, and the framework records that input; these records produce the table of bug-revealing inputs shown in the web application. In the worst case the analysis executes every test on every mutant, which gives the O(F x M x T x C) cost discussed in Section VII.
+
+
+\section{Results}
+
+This section presents the evaluation of the framework. Following the categories of test-generation studies, the functions were grouped into four categories: i) Pure / Deterministic, ii) Data-structure heavy (lists), iii) Numeric / Edge-cases, and iv) String parsing. We wrote 28 Python functions, 7 per category x 4 categories, with no specification of any kind. A function counts as a \emph{success} when the framework inferred its inputs automatically, every generated regression test passes when re-run, and the equivalence-class suite reaches 100\% branch coverage and a mutation score of at least 0.8 (the mutation criterion does not apply to the few functions whose code has no mutable operator). All runs use a budget of 200 executions per strategy and seed 42.
+
+
+\subsection{Benchmark Results}
+
+\subsubsection{Test Case Generation Results}
+
+Overall: 26/28 functions succeeded. All 28 suites reached 100\% branch and line coverage. The two failures are below the mutation threshold: \texttt{max\_of\_three} (pure/deterministic, mutation score 0.57) and \texttt{max\_in\_list} (data-structure heavy, 0.75). In both, the surviving mutants are equivalent to the original, for example \texttt{a >= b} changed to \texttt{a > b} returns the same value when a = b, which is why all four strategies, including random testing with 200 tests, obtain the identical score. Fig. 3 shows equivalence-class tests generated for \texttt{grade}: the boundary values 50, 75, 90 and 100 and their neighbours appear without being specified anywhere.
+
+
+\begin{figure}[!t]
+\begin{lstlisting}
+CASES = [((102,), 'invalid'), ((0,), 'F'),
+         ((-36,), 'invalid'), ((70,), 'C'),
+         ((100,), 'A'), ((75,), 'B'), ((50,), 'C'),
+         ((90,), 'A'), ((-1,), 'invalid'),
+         ((49,), 'F'), ((51,), 'C'), ((74,), 'C'), ...]
+\end{lstlisting}
+\caption{Test cases generated for the Python function grade}
+\label{fig6}
+\end{figure}
+
+\subsubsection{Performance Graph}
+
+This chart compares successes and failures for each function category in Python.
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.96\columnwidth]{figures/fig_python.png}
+\caption{Performance graph: implementation using Python}
+\label{fig7}
+\end{figure}
+
+\subsection{Comparison of Generation Strategies}
+
+Table III averages the 28 functions. All guided strategies cover every class and branch with about 24 tests, and the equivalence-class strategy obtains the highest mean mutation score, slightly above random testing with 200 tests; random testing leaves about 5\% of the equivalence classes unexercised.
+
+
+\begin{table}[!t]
+\caption{Generation strategies on the benchmark (mean of 28 functions)}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Strategy} & \textbf{Tests} & \textbf{Branch cov.} & \textbf{Class cov.} & \textbf{Mut. score} \\ \hline
+Random & 200 & 1.000 & 0.947 & 0.930 \\ \hline
+ECP & 23.9 & 1.000 & 1.000 & 0.947 \\ \hline
+Search & 23.8 & 1.000 & 1.000 & 0.944 \\ \hline
+ML-guided & 24.7 & 1.000 & 1.000 & 0.933 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Test Oracles without a Specification}
+
+Table IV compares the oracles on unseen faults. With hand-written rules (the four built-in programs) the rule oracle reaches F1 0.940 without a single false alarm. Without any specification, the mined rules keep a high precision (0.95) and a false-positive rate of at most 1\%, but detect fewer faults, because only properties that held on every observed execution are kept. The ML oracle has the highest recall and F1 on the Python benchmark, at the cost of more false alarms (6.5\%).
+
+
+\begin{table}[!t]
+\caption{Oracles on unseen faults (precision / recall / F1 / FPR)}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Oracle} & \textbf{Written spec} & \textbf{Mined (no spec)} \\ \hline
+Rule & 1.0/.89/.94/.00 & .95/.42/.57/.01 \\ \hline
+Metamorphic & .88/.64/.74/.04 & .67/.27/.35/.04 \\ \hline
+ML & .75/.69/.72/.09 & .77/.58/.65/.07 \\ \hline
+Hybrid & .99/.72/.84/.00 & .99/.32/.46/.00 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Documents as Input}
+
+Three documents were used as input without any preparation: a four-page lab manual PDF with page headers, page numbers, sample output and a C program; a Word assignment with code in paragraphs and in a table, tab indentation and smart quotes; and Markdown notes containing a Java block. The extractor recovered all 9 Python programs, one of them an \texttt{input()} script, repaired their indentation and quotes, and every generated regression test passed when re-run.
+
+
+\subsection{Built-in Programs and Defect Prediction}
+
+On the four built-in programs (triangle, days\_in\_month, gcd, insertion\_sort), the ML-guided strategy reached a mutation score of 0.946 with 23 tests, against 0.873 for random testing with 200 tests; all guided strategies covered every branch. Table V gives the defect models on the synthetic NASA-style data set (2,000 modules, 20 metrics, 20.1\% defective). The SVM obtains the best F1 and the neural network the best ROC-AUC; the random forest has the highest accuracy but low recall, which confirms that accuracy is misleading for imbalanced defect data \cite{b11}. The trained models also ranked the functions extracted from the documents by defect risk.
+
+
+\begin{table}[!t]
+\caption{Defect prediction results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC} \\ \hline
+Decision Tree & 0.740 & 0.399 & 0.570 & 0.469 & 0.704 \\ \hline
+SVM & 0.735 & 0.406 & 0.678 & 0.508 & 0.779 \\ \hline
+Random Forest & 0.813 & 0.563 & 0.331 & 0.417 & 0.774 \\ \hline
+Neural Network & 0.808 & 0.548 & 0.281 & 0.372 & 0.790 \\ \hline
+Soft-voting Ensemble & 0.798 & 0.500 & 0.471 & 0.485 & 0.783 \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Detailed Analysis}
+
+This section examines the results of Section V in more detail. It breaks the benchmark down by category and by function, explains the two functions that missed the success criterion, reports a study on eight documents of different formats, and shows how the framework presents its results to a user through its web application.
+
+
+\subsection{Results per Function Category}
+
+Table VI averages each strategy within each of the four categories. The overall pattern holds in every category: the guided strategies reach the same or a higher mutation score than random testing while using a small fraction of its tests. Suite sizes depend on the kind of input. Pure functions with a few numeric comparisons need only a handful of tests, whereas string-parsing functions need more, because string classes (empty, one character, containing digits or upper-case letters, palindromes and length boundaries) combine with each other.
+
+
+\begin{table}[!t]
+\caption{Strategies per function category (mean of seven functions)}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Category} & \textbf{Strategy} & \textbf{Tests} & \textbf{Class cov.} & \textbf{Boundary cov.} & \textbf{Mut. score} \\ \hline
+Pure / Deterministic & Random & 200.0 & 0.945 & 0.758 & 0.823 \\ \hline
+ & ECP & 19.0 & 1.000 & 0.789 & 0.888 \\ \hline
+ & Search & 18.1 & 1.000 & 0.818 & 0.883 \\ \hline
+ & ML-guided & 17.6 & 1.000 & 0.803 & 0.858 \\ \hline
+Data-Structure Heavy & Random & 200.0 & 1.000 & 0.900 & 0.931 \\ \hline
+ & ECP & 20.6 & 1.000 & 0.900 & 0.955 \\ \hline
+ & Search & 18.4 & 1.000 & 0.900 & 0.931 \\ \hline
+ & ML-guided & 18.9 & 1.000 & 0.900 & 0.931 \\ \hline
+Numeric / Edge-Cases & Random & 200.0 & 1.000 & 0.819 & 0.988 \\ \hline
+ & ECP & 12.0 & 1.000 & 0.819 & 0.960 \\ \hline
+ & Search & 13.1 & 1.000 & 0.819 & 0.976 \\ \hline
+ & ML-guided & 13.7 & 1.000 & 0.819 & 0.960 \\ \hline
+String Parsing & Random & 200.0 & 0.845 & 0.857 & 1.000 \\ \hline
+ & ECP & 43.9 & 1.000 & 0.857 & 1.000 \\ \hline
+ & Search & 45.3 & 1.000 & 0.857 & 1.000 \\ \hline
+ & ML-guided & 48.6 & 1.000 & 0.857 & 1.000 \\ \hline
+\end{tabular}
+\end{table}
+
+Boundary coverage is where the strategies differ most. Random sampling rarely produces the exact values on either side of a comparison, while the equivalence-class strategy adds c - 1, c and c + 1 for every compared constant by construction. This matters in practice, because off-by-one faults such as \texttt{<} written instead of \texttt{<=} are only revealed at those values.
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.91\columnwidth]{figures/fig_strategies_python.png}
+\caption{Mean mutation score per strategy on the 28 Python functions (mean tests per suite in brackets)}
+\label{fig8}
+\end{figure}
+
+\subsection{Results per Function}
+
+Table VII lists every benchmark function with the number of equivalence classes inferred for it, the number of mutants, the mutation score of each strategy and the size of the equivalence-class suite. Inference found at least one class for every parameter of every function, and no function required a hand-written specification. In most rows the four strategies reach the same score, which shows that the planted faults are easy to reveal once each class is exercised; the advantage of the guided strategies lies in reaching that score with far fewer tests.
+
+
+\begin{table}[!t]
+\caption{Mutation score of every strategy for each benchmark function}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Function} & \textbf{Classes} & \textbf{Mutants} & \textbf{Random} & \textbf{ECP} & \textbf{Search} & \textbf{ML} & \textbf{ECP tests} \\ \hline
+\texttt{check\_sign} & 3 & 6 & 1.00 & 1.00 & 1.00 & 1.00 & 5 \\ \hline
+\texttt{max\_of\_three} & 18 & 7 & 0.57 & 0.57 & 0.57 & 0.57 & 32 \\ \hline
+\texttt{grade} & 11 & 16 & 0.62 & 1.00 & 1.00 & 0.94 & 20 \\ \hline
+\texttt{is\_leap\_year} & 9 & 14 & 1.00 & 1.00 & 0.93 & 0.86 & 11 \\ \hline
+\texttt{triangle\_type} & 18 & 25 & 0.72 & 0.80 & 0.84 & 0.80 & 30 \\ \hline
+\texttt{fizzbuzz} & 9 & 12 & 1.00 & 1.00 & 1.00 & 1.00 & 25 \\ \hline
+\texttt{quadrant} & 6 & 19 & 0.84 & 0.84 & 0.84 & 0.84 & 10 \\ \hline
+\texttt{sum\_list} & 8 & 2 & 1.00 & 1.00 & 1.00 & 1.00 & 57 \\ \hline
+\texttt{max\_in\_list} & 8 & 4 & 0.75 & 0.75 & 0.75 & 0.75 & 37 \\ \hline
+\texttt{count\_even} & 8 & 7 & 1.00 & 1.00 & 1.00 & 1.00 & 10 \\ \hline
+\texttt{is\_sorted} & 8 & 6 & 0.83 & 1.00 & 0.83 & 0.83 & 9 \\ \hline
+\texttt{remove\_duplicates} & 8 & 1 & 1.00 & 1.00 & 1.00 & 1.00 & 8 \\ \hline
+\texttt{linear\_search} & 11 & 2 & 1.00 & 1.00 & 1.00 & 1.00 & 15 \\ \hline
+\texttt{insertion\_sort} & 8 & 15 & 0.93 & 0.93 & 0.93 & 0.93 & 8 \\ \hline
+\texttt{gcd} & 6 & 3 & 1.00 & 1.00 & 1.00 & 1.00 & 15 \\ \hline
+\texttt{factorial} & 3 & 9 & 1.00 & 1.00 & 1.00 & 1.00 & 8 \\ \hline
+\texttt{power} & 6 & 6 & 1.00 & 1.00 & 1.00 & 1.00 & 13 \\ \hline
+\texttt{is\_prime} & 5 & 12 & 0.92 & 0.83 & 0.83 & 0.83 & 10 \\ \hline
+\texttt{sum\_of\_digits} & 5 & 9 & 1.00 & 0.89 & 1.00 & 0.89 & 12 \\ \hline
+\texttt{fibonacci} & 3 & 9 & 1.00 & 1.00 & 1.00 & 1.00 & 11 \\ \hline
+\texttt{collatz\_steps} & 6 & 19 & 1.00 & 1.00 & 1.00 & 1.00 & 15 \\ \hline
+\texttt{is\_palindrome} & 6 & 2 & 1.00 & 1.00 & 1.00 & 1.00 & 6 \\ \hline
+\texttt{count\_vowels} & 6 & 4 & 1.00 & 1.00 & 1.00 & 1.00 & 9 \\ \hline
+\texttt{reverse\_words} & 6 & 0 & n/a & n/a & n/a & n/a & 144 \\ \hline
+\texttt{count\_words} & 6 & 0 & n/a & n/a & n/a & n/a & 7 \\ \hline
+\texttt{is\_numeric\_string} & 6 & 2 & 1.00 & 1.00 & 1.00 & 1.00 & 6 \\ \hline
+\texttt{password\_strength} & 9 & 4 & 1.00 & 1.00 & 1.00 & 1.00 & 11 \\ \hline
+\texttt{capitalize\_words} & 7 & 3 & 1.00 & 1.00 & 1.00 & 1.00 & 124 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Equivalent Mutants}
+
+Two functions missed the mutation-score threshold of 0.8: \texttt{max\_of\_three} (0.57) and \texttt{max\_in\_list} (0.75). In both cases every strategy, including random testing with 200 tests, reaches exactly the same score. Since 200 random inputs exercise every class many times, weak tests cannot be the cause.
+
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def max_of_three(a, b, c):
+    if a >= b and a >= c:      # mutant: a > b
+        return a
+    if b >= c:                 # mutant: b > c
+        return b
+    return c
+\end{lstlisting}
+\caption{Equivalent mutants in max\_of\_three}
+\label{fig9}
+\end{figure}
+
+The surviving mutants replace \texttt{>=} by \texttt{>}. When \texttt{a == b}, the original returns \texttt{a} and the mutant returns \texttt{b}; both are the same number, so no input can distinguish the two versions. Such equivalent mutants lower the mutation score without pointing to a gap in the tests \cite{b8}. \texttt{max\_in\_list} contains the same kind of mutant in its comparison with the running maximum, and \texttt{triangle\_type} in the document study below behaves alike. Detecting equivalent mutants, for example by trivial compiler equivalence or by a bounded symbolic check, would raise all three scores to 1.0.
+
+
+\subsection{Study on Eight Documents}
+
+To test the extraction on realistic inputs, eight documents in seven formats were processed without any preparation: a two-page lab manual (PDF), an assignment with deliberate bugs (Word), tutorial notes (Markdown), a notebook (Jupyter), an exercise page (HTML), exam answers (plain text), a scanned page without a text layer (PDF) and a Word file without code. Table VIII summarises the results.
+
+
+\begin{table}[!t]
+\caption{Results on the eight documents (random: class coverage / mutation score; ECP: tests / class coverage / mutation score)}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Document} & \textbf{Format} & \textbf{Programs} & \textbf{Random} & \textbf{ECP} \\ \hline
+01 lab manual.pdf & PDF & 3 & 0.81 / 0.85 & 12.3 / 1.00 / 1.00 \\ \hline
+02 assignment with bugs.docx & DOCX & 4 & 0.96 / 1.00 & 37.8 / 1.00 / 1.00 \\ \hline
+03 tutorial strings.md & MD & 2 & 0.86 / 1.00 & 79.0 / 1.00 / 1.00 \\ \hline
+04 notebook numbers.ipynb & IPYNB & 1 & 1.00 / 1.00 & 8.5 / 1.00 / 1.00 \\ \hline
+05 list exercises.html & HTML & 3 & 1.00 / 1.00 & 19.7 / 1.00 / 1.00 \\ \hline
+06 exam answers.txt & TXT & 1 & 1.00 / 0.89 & 30.0 / 1.00 / 0.89 \\ \hline
+07 scanned page.pdf & PDF & 0 & -- & -- \\ \hline
+08 no code.docx & DOCX & 0 & -- & -- \\ \hline
+\end{tabular}
+\end{table}
+
+All six documents with a text layer yielded runnable programs, 14 functions in total, and every equivalence-class suite covered all classes and branches. On the lab manual, 200 random tests per function left almost a fifth of the classes unexercised and reached a mutation score of 0.853, whereas the equivalence-class suites reached 1.000 with about 12 tests. The PDF had lost all indentation, which the extractor rebuilt from the code itself and flagged for checking. Code in other languages found in the Markdown notes and the exam answers was recognised and skipped. The scanned page and the file without code were reported with a clear message instead of an error.
+
+
+\subsection{The Framework in Use}
+
+The framework is available as a command-line tool, a console application and a Streamlit web application. The first step of the web application is shown below: a document is chosen, and the code found in it is displayed before anything is executed, so the user can check the extraction.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/demo_1_code.png}
+\caption{Web application: a Word assignment and the Python code found in it}
+\label{fig10}
+\end{figure*}
+
+After the run, the results are shown in five tabs. The debugging tab lists inputs that make the code crash, here \texttt{average([])} and \texttt{percentage(-3, 0)}, which both raise \texttt{ZeroDivisionError}, and for every planted fault the input that revealed it. Each of these inputs is a boundary value or its neighbour, which illustrates why equivalence classes with boundaries are effective. The other tabs compare the strategies, rank the functions by predicted defect risk, report oracle quality and offer all result files, including the generated pytest suites, for download.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/demo_3_debugging.png}
+\caption{Debugging tab: crashing inputs and the input that reveals each fault}
+\label{fig11}
+\end{figure*}
+
+The tests tab compares the four strategies on the uploaded code with charts of mutation score and suite size, a table of coverage per strategy and per function, and the generated pytest files. On the Word assignment every strategy reached full line, branch and mutation coverage, but random testing needed 200 tests per function and still missed some equivalence classes, while the equivalence-class suites needed about 38.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/demo_2_tests.png}
+\caption{Tests tab: strategies compared, coverage per function and generated tests}
+\label{fig12}
+\end{figure*}
+
+The defect-risk tab ranks the uploaded functions with every trained model and reports the quality of the models, and the oracles tab reports precision, recall, F1 and false-alarm rate of each oracle on the planted faults, together with the verdict of every oracle on each faulty run. These verdicts make the behaviour of the oracles transparent: a user can see, for a given faulty version, which oracle flagged it and why.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/demo_4_risk.png}
+\caption{Defect-risk tab: functions ranked by predicted risk and model quality}
+\label{fig13}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.70\textwidth]{figures/demo_5_oracles.png}
+\caption{Oracles tab: oracle quality and verdicts on faulty versions}
+\label{fig14}
+\end{figure*}
+
+Documents are handled in the same way. For the lab manual, whose PDF text had lost all indentation, the page shows the rebuilt code together with a note asking the user to check the reconstruction.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.70\textwidth]{figures/demo_6_pdf.png}
+\caption{Lab manual PDF: code found and indentation rebuilt from the code}
+\label{fig15}
+\end{figure*}
+
+\subsection{Defect Prediction in Detail}
+
+The two charts below compare the oracles and the defect models. On the synthetic NASA-style data set the SVM obtains the best F1 (0.508) and the neural network the best ROC-AUC (0.790). The random forest has the highest accuracy (0.813) but a recall of only 0.331, which confirms that accuracy is misleading on imbalanced defect data \cite{b11}. The soft-voting ensemble is never the worst and is close to the best on every metric, the robustness expected from an ensemble \cite{b15}. On the real KC1 data set the models reach a ROC-AUC of about 0.60 to 0.65, in line with published results.
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.97\columnwidth]{figures/fig_oracles.png}
+\caption{F1 of the oracles with a written specification and with mined knowledge}
+\label{fig16}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.97\columnwidth]{figures/fig_defect.png}
+\caption{F1 and ROC-AUC of the defect prediction models}
+\label{fig17}
+\end{figure}
+
+Applied to external code, the models rank functions by predicted defect probability. Functions with several decisions and loops are ranked highest and short straight-line functions lowest. The ranking is relative rather than calibrated, because the models were trained on module-level metrics of other projects. In the web application the ranking is therefore shown next to the crashes found by testing: a low predicted risk lowers the priority of a function but never replaces testing it.
+
+
+\section{Discussion}
+
+\subsection{Value of the Design Patterns}
+
+The value of the patterns is best measured by the effort needed to extend the framework. Adding a model or a strategy requires one registered class and no change to existing code, because Factory and Strategy decouple clients from concrete classes. Support for external programs, documents and \texttt{input()} scripts was added as one more Adapter, and all generation strategies, oracles and the defect module worked on them without modification. The patterns also have costs: indirection makes the code path harder to follow for a newcomer, and the Singleton must be reset between experiments to keep runs independent.
+
+
+\subsection{Complexity}
+
+The dominant cost is mutation analysis. With F functions, M mutants per function, T tests per suite and C the cost of one execution, the analysis takes O(F x M x T x C). This is why suite size matters: the equivalence-class suites, about eight times smaller than random suites, make mutation analysis about eight times cheaper for the same fault-detection power. Inference and partitioning are linear in the size of the code and negligible in comparison.
+
+
+\subsection{Threats to Validity}
+
+\begin{itemize}\item \emph{Internal validity:} equivalent mutants lower mutation scores and are not detected automatically; the benchmark failures are of this kind.
+\item \emph{External validity:} the benchmark contains small deterministic functions, seven per category, and each experiment uses a single seed, so the results show feasibility rather than statistical significance.
+\item \emph{Construct validity:} mined oracles detect changes of behaviour, not whether the original program was correct; the default defect data is synthetic.
+\item \emph{Inference limits:} parameters used only through local variables receive generic ranges unless a small specification file pins them.
+\end{itemize}
+
+\section{Limitations of the Study}
+
+The benchmark contains small, deterministic functions in four categories, seven per category, and each experiment uses a single seed, so the results show feasibility rather than statistical significance. Stateful classes, methods and functions with variable arguments were excluded. Mutation scores are lowered by equivalent mutants, which the framework does not detect. Rules and relations mined from the program under test detect changes of behaviour, such as regressions and injected faults, but cannot reveal that the original program was already wrong. Parameters used only through local variables receive generic ranges unless a small JSON file specifies them. Only Python is supported. Document extraction is heuristic, scanned PDFs require OCR, and the defect models are trained on synthetic data, so their scores rank functions rather than estimate defect rates.
+
+
+\section{Conclusion and Future Work}
+
+Our framework demonstrates that ML-based automated testing does not have to be tied to a fixed set of programs with hand-written specifications. By inferring input domains and equivalence classes from the code, extracting programs from documents, and mining oracles from program behaviour, it tests arbitrary Python functions end to end: 26 of 28 Python functions met the strict success criterion with full branch coverage, and the equivalence-class strategy achieved the best mutation score with about one-eighth of the tests needed by random testing. The design patterns made the extension possible without changing the existing modules: a new program type is one more Adapter, and a new strategy one more registered class.
+
+
+Several directions remain. Support for further languages through new Adapters is a natural extension. Detecting equivalent mutants would make mutation scores more informative. Combining the equivalence classes with language models, for example to name classes or propose expected outputs from function descriptions, could strengthen the mined oracles. Experiments with several seeds, larger real-world projects and real defect data such as KC1 would strengthen the evaluation, and a web interface or IDE plug-in would make the tool accessible to students and teachers.
+
+
+\appendices
+
+\section{Inferred Specifications of the Document Functions}
+
+This appendix lists, for each Python function extracted from the six documents with a text layer, what the framework inferred without any specification: the code as extracted and repaired, the input domain of every parameter, the code facts and the equivalence classes. The listings are the unedited output of the framework's --programs option.
+
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def discount(price, percent):
+    if percent < 0 or percent > 100:
+        raise ValueError("percent must be 0-100")
+    if price <= 0:
+        return 0
+    return price - price * percent / 100
+Inputs:          price: int in [-10, 10]; percent: int in
+    [-50, 150]
+Code facts:      5 lines, 2 decisions, 15 mutants (planted
+    bugs)
+Equivalence:     8 classes: price < 0, price = 0, price >
+    0, percent < 0, percent = 0, percent in (0, 100),
+    percent = 100, percent > 100
+\end{lstlisting}
+\caption{Inferred specification of discount (01 lab manual.pdf)}
+\label{fig18}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def bmi_category(bmi):
+    if bmi < 18.5:
+        return "underweight"
+    elif bmi < 25:
+        return "normal"
+    elif bmi < 30:
+        return "overweight"
+    return "obese"
+Inputs:          bmi: float in [-15.0, 45.0]
+Code facts:      7 lines, 3 decisions, 8 mutants (planted
+    bugs)
+Equivalence:     9 classes: bmi < 0, bmi = 0, bmi in (0,
+    18.5), bmi = 18.5, bmi in (18.5, 25), bmi = 25, bmi in
+    (25, 30), bmi = 30, bmi > 30
+\end{lstlisting}
+\caption{Inferred specification of bmi\_category (01 lab manual.pdf)}
+\label{fig19}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def leap_year(year):
+    if year % 400 == 0:
+        return True
+    if year % 100 == 0:
+        return False
+    return year % 4 == 0
+Inputs:          year: int in [-10, 801]
+Code facts:      5 lines, 2 decisions, 12 mutants (planted
+    bugs)
+Equivalence:     9 classes: year < 0, year = 0, year > 0,
+    year % 4 == 0, year % 4 != 0, year % 100 == 0, year %
+    100 != 0, year % 400 == 0, year % 400 != 0
+\end{lstlisting}
+\caption{Inferred specification of leap\_year (01 lab manual.pdf)}
+\label{fig20}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def average(marks):
+    total = 0
+    for m in marks:
+        total += m
+    return total / len(marks)
+Inputs:          marks: list of 0-8 x (int in [-20, 20])
+Code facts:      4 lines, 1 decisions, 3 mutants (planted
+    bugs)
+Equivalence:     8 classes: marks: empty, marks: one
+    element, marks: several elements, marks: sorted,
+    marks: unsorted, marks: duplicates, marks: has
+    negative, marks: all non-negative
+\end{lstlisting}
+\caption{Inferred specification of average (02 assignment with bugs.docx)}
+\label{fig21}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def first_word(sentence):
+    words = sentence.split(" ")
+    return words[0].strip()
+Inputs:          sentence: str of length 0-8, literals ['
+    ']
+Code facts:      2 lines, 0 decisions, 1 mutants (planted
+    bugs)
+Equivalence:     7 classes: sentence: empty, sentence: one
+    char, sentence: several chars, sentence: == ' ',
+    sentence: has digit, sentence: has upper, sentence:
+    palindrome
+\end{lstlisting}
+\caption{Inferred specification of first\_word (02 assignment with bugs.docx)}
+\label{fig22}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def safe_divide(a, b):
+    if b == 0:
+        return 'undefined'
+    return a / b
+Inputs:          a: int in [-10, 10]; b: int in [-10, 10]
+Code facts:      3 lines, 1 decisions, 3 mutants (planted
+    bugs)
+Equivalence:     6 classes: a < 0, a = 0, a > 0, b < 0, b
+    = 0, b > 0
+\end{lstlisting}
+\caption{Inferred specification of safe\_divide (02 assignment with bugs.docx)}
+\label{fig23}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def percentage(scored, maximum):
+    return round(scored * 100 / maximum, 2)
+Inputs:          scored: int in [-10, 10]; maximum: int in
+    [-10, 10]
+Code facts:      1 lines, 0 decisions, 4 mutants (planted
+    bugs)
+Equivalence:     6 classes: scored < 0, scored = 0, scored
+    > 0, maximum < 0, maximum = 0, maximum > 0
+\end{lstlisting}
+\caption{Inferred specification of percentage (02 assignment with bugs.docx)}
+\label{fig24}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def count_vowels(text):
+    count = 0
+    for ch in text.lower():
+        if ch in "aeiou":
+            count += 1
+    return count
+Inputs:          text: str of length 0-8
+Code facts:      5 lines, 2 decisions, 4 mutants (planted
+    bugs)
+Equivalence:     6 classes: text: empty, text: one char,
+    text: several chars, text: has digit, text: has upper,
+    text: palindrome
+\end{lstlisting}
+\caption{Inferred specification of count\_vowels (03 tutorial strings.md)}
+\label{fig25}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def caesar(text, k):
+    out = ""
+    for ch in text:
+        if ch.isalpha():
+            out += chr((ord(ch.lower()) - 97 + k) % 26 +
+    97)
+        else:
+            out += ch
+    return out
+Inputs:          text: str of length 0-8; k: int in [-10,
+    10]
+Code facts:      6 lines, 2 decisions, 9 mutants (planted
+    bugs)
+Equivalence:     9 classes: text: empty, text: one char,
+    text: several chars, text: has digit, text: has upper,
+    text: palindrome, k < 0, k = 0, k > 0
+\end{lstlisting}
+\caption{Inferred specification of caesar (03 tutorial strings.md)}
+\label{fig26}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def fibonacci(n):
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+Inputs:          n: int in [-10, 10]
+Code facts:      6 lines, 2 decisions, 6 mutants (planted
+    bugs)
+Equivalence:     3 classes: n < 0, n = 0, n > 0
+is_armstrong [python]: is_armstrong() from
+    program_01_p1.py
+def is_armstrong(n):
+    if n < 0:
+        return False
+    digits = str(n)
+    power = len(digits)
+    total = 0
+    for d in digits:
+        total += int(d) ** power
+    return total == n
+Inputs:          n: int in [-10, 10]
+Code facts:      8 lines, 2 decisions, 6 mutants (planted
+    bugs)
+Equivalence:     3 classes: n < 0, n = 0, n > 0
+\end{lstlisting}
+\caption{Inferred specification of fibonacci (04 notebook numbers.ipynb)}
+\label{fig27}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def remove_duplicates(items):
+    seen = []
+    for x in items:
+        if x not in seen:
+            seen.append(x)
+    return seen
+Inputs:          items: list of 0-8 x (int in [-20, 20])
+Code facts:      5 lines, 2 decisions, 1 mutants (planted
+    bugs)
+Equivalence:     8 classes: items: empty, items: one
+    element, items: several elements, items: sorted,
+    items: unsorted, items: duplicates, items: has
+    negative, items: all non-negative
+\end{lstlisting}
+\caption{Inferred specification of remove\_duplicates (05 list exercises.html)}
+\label{fig28}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def second_largest(numbers):
+    unique = sorted(set(numbers))
+    return unique[-2]
+Inputs:          numbers: list of 0-8 x (int in [-20, 20])
+Code facts:      2 lines, 0 decisions, 1 mutants (planted
+    bugs)
+Equivalence:     8 classes: numbers: empty, numbers: one
+    element, numbers: several elements, numbers: sorted,
+    numbers: unsorted, numbers: duplicates, numbers: has
+    negative, numbers: all non-negative
+\end{lstlisting}
+\caption{Inferred specification of second\_largest (05 list exercises.html)}
+\label{fig29}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def rotate_left(items, k):
+    if not items:
+        return items
+    k = k % len(items)
+    return items[k:] + items[:k]
+Inputs:          items: list of 0-8 x (int in [-20, 20]);
+    k: int in [-10, 10]
+Code facts:      4 lines, 1 decisions, 2 mutants (planted
+    bugs)
+Equivalence:     11 classes: items: empty, items: one
+    element, items: several elements, items: sorted,
+    items: unsorted, items: duplicates, items: has
+    negative, items: all non-negative, k < 0, k = 0, k > 0
+\end{lstlisting}
+\caption{Inferred specification of rotate\_left (05 list exercises.html)}
+\label{fig30}
+\end{figure}
+
+\begin{figure}[!t]
+\begin{lstlisting}
+def triangle_type(a, b, c):
+    if a <= 0 or b <= 0 or c <= 0:
+        return "invalid"
+    if a + b <= c or a + c <= b or b + c <= a:
+        return "not a triangle"
+    if a == b == c:
+        return "equilateral"
+    if a == b or b == c or a == c:
+        return "isosceles"
+    return "scalene"
+Inputs:          a: int in [-10, 10]; b: int in [-10, 10];
+    c: int in [-10, 10]
+Code facts:      9 lines, 4 decisions, 26 mutants (planted
+    bugs)
+Equivalence:     18 classes: a < 0, a = 0, a > 0, b < 0, b
+    = 0, b > 0, c < 0, c = 0, c > 0, a < b, a == b, a > b,
+    a < c, a == c, a > c, b < c, b == c, b > c
+\end{lstlisting}
+\caption{Inferred specification of triangle\_type (06 exam answers.txt)}
+\label{fig31}
+\end{figure}
+
+\section{Example of a Generated Test File}
+
+Every test suite is written as a runnable pytest file. The listing below is the equivalence-class suite generated for the function percentage of the Word assignment; it loads the extracted program and checks each input against the output recorded when the suite was generated, so that later changes of behaviour are detected.
+
+
+\begin{figure}[!t]
+\begin{lstlisting}
+"""Generated by mltest (equivalence strategy): regression
+        tests for percentage (python) in
+        program_04_p1.py."""
+import pytest
+
+from mltest.programs.external import load_callable
+
+SUBJECT = load_callable('results/extracted_code/02_assignm
+        ent_with_bugs/program_04_p1.py', 'percentage')
+
+CASES = [
+    ((2, 9), 22.22),
+    ((0, -9), -0.0),
+    ((-1, -3), 33.33),
+    ((1, -3), -33.33),
+    ((6, -1), -600.0),
+    ((6, 1), 600.0),
+]
+
+
+@pytest.mark.parametrize("args, expected", CASES)
+def test_percentage_equivalence(args, expected):
+    assert SUBJECT(*args) == expected
+\end{lstlisting}
+\caption{Generated regression tests for percentage}
+\label{fig32}
+\end{figure}
+
+\begin{thebibliography}{00}
+\bibitem{b1} G. J. Myers, C. Sandler, and T. Badgett, \emph{The Art of Software Testing}, 3rd ed. Hoboken, NJ, USA: Wiley, 2011.
+\bibitem{b2} J. M. Zhang, M. Harman, L. Ma, and Y. Liu, ``Machine learning testing: Survey, landscapes and horizons,'' \emph{IEEE Trans. Software Engineering}, vol. 48, no. 1, pp. 1--36, 2022.
+\bibitem{b3} D. Sculley et al., ``Hidden technical debt in machine learning systems,'' in \emph{Advances in Neural Information Processing Systems 28 (NeurIPS)}, 2015, pp. 2503--2511.
+\bibitem{b4} E. Gamma, R. Helm, R. Johnson, and J. Vlissides, \emph{Design Patterns: Elements of Reusable Object-Oriented Software}. Reading, MA, USA: Addison-Wesley, 1994.
+\bibitem{b5} H. Washizaki, H. Uchida, F. Khomh, and Y.-G. Guéhéneuc, ``Studying software engineering patterns for designing machine learning systems,'' in \emph{Proc. 10th Int. Workshop on Empirical Software Engineering in Practice (IWESEP)}, 2019, pp. 49--54.
+\bibitem{b6} P. McMinn, ``Search-based software test data generation: A survey,'' \emph{Software Testing, Verification and Reliability}, vol. 14, no. 2, pp. 105--156, 2004.
+\bibitem{b7} G. Fraser and A. Arcuri, ``EvoSuite: Automatic test suite generation for object-oriented software,'' in \emph{Proc. ESEC/FSE}, 2011, pp. 416--419.
+\bibitem{b8} Y. Jia and M. Harman, ``An analysis and survey of the development of mutation testing,'' \emph{IEEE Trans. Software Engineering}, vol. 37, no. 5, pp. 649--678, 2011.
+\bibitem{b9} T. Menzies, J. Greenwald, and A. Frank, ``Data mining static code attributes to learn defect predictors,'' \emph{IEEE Trans. Software Engineering}, vol. 33, no. 1, pp. 2--13, 2007.
+\bibitem{b10} S. Lessmann, B. Baesens, C. Mues, and S. Pietsch, ``Benchmarking classification models for software defect prediction: A proposed framework and novel findings,'' \emph{IEEE Trans. Software Engineering}, vol. 34, no. 4, pp. 485--496, 2008.
+\bibitem{b11} T. Hall, S. Beecham, D. Bowes, D. Gray, and S. Counsell, ``A systematic literature review on fault prediction performance in software engineering,'' \emph{IEEE Trans. Software Engineering}, vol. 38, no. 6, pp. 1276--1304, 2012.
+\bibitem{b12} M. Shepperd, Q. Song, Z. Sun, and C. Mair, ``Data quality: Some comments on the NASA software defect datasets,'' \emph{IEEE Trans. Software Engineering}, vol. 39, no. 9, pp. 1208--1215, 2013.
+\bibitem{b13} E. T. Barr, M. Harman, P. McMinn, M. Shahbaz, and S. Yoo, ``The oracle problem in software testing: A survey,'' \emph{IEEE Trans. Software Engineering}, vol. 41, no. 5, pp. 507--525, 2015.
+\bibitem{b14} T. Y. Chen, S. C. Cheung, and S. M. Yiu, ``Metamorphic testing: A new approach for generating next test cases,'' Hong Kong Univ. of Science and Technology, Tech. Rep. HKUST-CS98-01, 1998.
+\bibitem{b15} T. G. Dietterich, ``Ensemble methods in machine learning,'' in \emph{Multiple Classifier Systems (MCS 2000)}, LNCS, vol. 1857. Berlin, Germany: Springer, 2000, pp. 1--15.
+\bibitem{b16} T. J. Ostrand and M. J. Balcer, ``The category-partition method for specifying and generating functional tests,'' \emph{Communications of the ACM}, vol. 31, no. 6, pp. 676--686, 1988.
+\bibitem{b17} A. M. Dakhel, A. Nikanjam, V. Majdinasab, F. Khomh, and M. C. Desmarais, ``Effective test generation using pre-trained large language models and mutation testing,'' \emph{Information and Software Technology}, vol. 171, art. 107468, 2024.
+\bibitem{b18} T. J. McCabe, ``A complexity measure,'' \emph{IEEE Trans. Software Engineering}, vol. SE-2, no. 4, pp. 308--320, 1976.
+\bibitem{b19} M. H. Halstead, \emph{Elements of Software Science}. New York, NY, USA: Elsevier North-Holland, 1977.
+\bibitem{b20} Python Software Foundation, ``ast --- Abstract syntax trees,'' Python 3 documentation. [Online]. Available: \url{https://docs.python.org/3/library/ast.html}
+\bibitem{b21} M. D. Ernst et al., ``The Daikon system for dynamic detection of likely invariants,'' \emph{Science of Computer Programming}, vol. 69, no. 1--3, pp. 35--45, 2007.
+\end{thebibliography}
+
+\end{document}

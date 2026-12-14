@@ -31,6 +31,31 @@ Output: test cases (CSV/JSON + runnable pytest files), prediction report,
         PASS/FAIL results, events.json, run.log, summary.md
 ```
 
+## Testing workbench (web app)
+
+```bash
+python web_app.py                    # opens http://127.0.0.1:8765 (no extra packages needed)
+python console_app.py file.pdf       # the same analysis in the terminal
+```
+
+Open a document (PDF, DOCX, Markdown, notebook, HTML, text) or a source file in **Python, Java, C or C++**
+(drag it onto the page or pick an example). Every function is shown ranked by predicted defect risk, and each
+button does something:
+
+| Tab / button | What it does |
+|---|---|
+| **Analyse** | Runs one input per input group (equivalence class + boundaries) and the planted bugs; crash lines turn red in the editor, weak spots amber. After you edit the code it re-tests and shows what changed |
+| **Behaviour: ✓ Right / ✗ Wrong** | Turns an answer into a regression test, or into a test with the answer you say is correct |
+| **Try it** | Calls the function on arguments you type; save the call as a test |
+| **Test suite** | Runs your tests (pass / fail with the actual answer); edit expected answers |
+| **Weak spots → Find inputs that catch them** | Searches for inputs that catch the planted bugs nothing caught and adds them as tests; reports likely equivalent mutants |
+| **Repair → Search for a fix** | Tries every single-token edit (operators, comparisons, `and`/`or`, constants ±1, `not`) for a version that passes your tests and stops crashing; shows the diff and which other answers it changes; **Apply and re-test** edits the code (Undo fix reverts) |
+| **Export tests** | Downloads the code, a CSV and a runnable test file: pytest, a C or C++ assert program, or a Java test class |
+| **Full ML evaluation** | Runs the whole framework on the Python code: random, ECP, search and ML-guided generation, the defect ensemble and the four oracles; download all results |
+
+Repairs are single-edit suggestions: a bug that needs a new case or guard is reported as not found.
+Java needs a JDK; C and C++ use gcc/g++ or the bundled `ziglang` compiler.
+
 ## Quick start
 
 ```bash
