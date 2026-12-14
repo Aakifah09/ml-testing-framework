@@ -1,4 +1,4 @@
-"""Runs a function (and its mutants) on many inputs, in Java, C, C++ or Prolog.
+"""Runs a function (and its mutants) on many inputs, in Java, C or C++.
 
 For compiled languages one harness program is generated that contains the original source (unchanged, so
 line numbers in error reports match the student's code), every mutant as a renamed copy, and a table of all
@@ -67,7 +67,7 @@ def compiler_for(language: str) -> list[str] | None:
 
 
 def available(language: str) -> bool:
-    return language == "prolog" or compiler_for(language) is not None
+    return compiler_for(language) is not None
 
 
 # ============================================================================ value literals
@@ -329,8 +329,6 @@ def run_all(func: Func, versions: list[str], cases: list[tuple], workdir: Path,
             timeout: float = 6.0) -> tuple[dict, str | None]:
     """Return ({(version, case): Outcome}, compile error or None)."""
     workdir.mkdir(parents=True, exist_ok=True)
-    if func.language == "prolog":
-        return _run_prolog(func, versions, cases), None
     nver, ncase = len(versions), len(cases)
     if func.language == "java":
         src = workdir / "Harness.java"
@@ -395,26 +393,3 @@ def run_all(func: Func, versions: list[str], cases: list[tuple], workdir: Path,
         else:
             v, c = (current[0], current[1] + 1) if current[1] + 1 < ncase else (current[0] + 1, 0)
     return results, None
-
-
-def _run_prolog(func: Func, versions: list[str], cases: list[tuple]) -> dict:
-    from mltest.programs.polyglot.prolog import Prolog, PrologError
-    results = {}
-    for k, text in enumerate(versions):
-        source = func.source if k == 0 else func.source[:func.start] + text + func.source[func.end:]
-        p = Prolog(max_steps=20_000)
-        try:
-            p.consult(source)
-        except PrologError as exc:
-            for c in range(len(cases)):
-                results[(k, c)] = Outcome(error="SyntaxError", message=exc.message, line=exc.line)
-            continue
-        for c, res in enumerate(p.call_many(func.name, [list(x) for x in cases],
-                                            give_up_after=None if k == 0 else 3)):
-            if isinstance(res, PrologError):
-                results[(k, c)] = Outcome(error=res.kind, message=res.message, line=res.line if k == 0 else None)
-            else:
-                value, printed = res
-                results[(k, c)] = Outcome(value=canon(value) if not isinstance(value, str) else
-                                          (value if value == "false" else json.dumps(value)), printed=printed)
-    return results

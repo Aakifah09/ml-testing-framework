@@ -4,7 +4,7 @@
 * ``openml``    - downloads a PROMISE dataset from OpenML (needs internet)
 * ``synthetic`` - generates NASA-MDP-style McCabe/Halstead metrics offline
 * ``programs``  - the programs under test: built-in subjects by name, or any
-                  external Python / PicoLisp file or folder by path
+                  external Python file or folder by path
 """
 from __future__ import annotations
 
@@ -174,7 +174,7 @@ class OpenMLDataLoader(DataLoader):
 
 @DataLoaderFactory.register("programs")
 class ProgramLoader(DataLoader):
-    """Built-in subject names (``triangle``) and source paths (``code/``, ``lib.py::f``, ``prog.l``) can be mixed."""
+    """Built-in subject names (``triangle``) and source paths (``code/``, ``lib.py::f``) can be mixed."""
 
     def __init__(self, names: Sequence[str] | None = None, max_steps: int = 5_000,
                  functions: Sequence[str] | None = None, spec_file: str | None = None, **_: Any) -> None:

@@ -2,7 +2,7 @@
 
 With ``score_sources`` (``--source`` on the command line) the trained models also
 score external code: McCabe/Halstead metrics are computed for every Python or
-PicoLisp function found, and each function gets a predicted defect probability.
+Python function found, and each function gets a predicted defect probability.
 """
 from __future__ import annotations
 

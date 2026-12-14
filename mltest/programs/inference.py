@@ -11,8 +11,7 @@ Static analysis of the source code collects, for every parameter:
 * **related pairs**: parameters compared with each other (``a == b``)
 
 These facts give the input domain (``build_params``) and the equivalence classes
-(``mltest.programs.partition``). The same facts come from the PicoLisp analyser
-(``mltest.programs.picolisp.analysis``), so everything downstream does not depend on the language.
+(``mltest.programs.partition``). Everything downstream works on these facts only.
 """
 from __future__ import annotations
 

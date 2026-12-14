@@ -141,7 +141,7 @@ class ProgramSpec:
     relations: tuple[MetamorphicRelation, ...] = ()
     description: str = ""
     metadata: dict[str, Any] = field(default_factory=dict)
-    #: "python" or "picolisp"; external programs also record their source file in ``metadata["path"]``
+    #: "python"; external programs also record their source file in ``metadata["path"]``
     language: str = "python"
 
     @property
@@ -260,4 +260,4 @@ def get_program(name: str) -> ProgramSpec:
         return PROGRAMS[name]
     except KeyError:
         raise ValueError(f"Unknown program '{name}'. Available: {', '.join(PROGRAMS)}, "
-                         "or a path to a .py / .l source file or folder") from None
+                         "or a path to a .py source file or folder") from None

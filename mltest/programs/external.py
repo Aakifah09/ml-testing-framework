@@ -1,4 +1,4 @@
-"""Load programs under test from external source files: any Python or PicoLisp code.
+"""Load programs under test from external source files: any Python code.
 
 Nobody has to write a ProgramSpec. For every function found, the input
 domain is inferred from the code (``inference.py``), equivalence classes
@@ -10,10 +10,8 @@ Supported inputs:
 * ``*.py``: every top-level function with parameters. A script that reads
   ``input()`` and ``print``s is wrapped into a function too: one parameter per
   ``input()`` call, typed by its ``int(...)`` / ``float(...)`` wrapper.
-* ``*.l`` / ``*.lisp`` / ``*.lsp`` / ``*.pil``: every ``(de name (Args) ...)``,
-  run on the built-in PicoLisp interpreter.
-* documents: ``*.pdf``, ``*.docx``, ``*.txt``, ``*.md``, ``*.ipynb``, ``*.html``. The Python and
-  PicoLisp programs inside are extracted first (``documents.py``) into
+* documents: ``*.pdf``, ``*.docx``, ``*.txt``, ``*.md``, ``*.ipynb``, ``*.html``. The Python
+  programs inside are extracted first (``documents.py``) into
   ``<output_dir>/extracted_code/<document>/``.
 * a folder: all such files in it (recursively).
 * ``file.py::name`` selects one function.
@@ -42,8 +40,7 @@ from mltest.programs.inference import analyse_python, build_params, propagate_ca
 log = logging.getLogger("mltest.programs")
 
 PYTHON_SUFFIXES = (".py",)
-LISP_SUFFIXES = (".l", ".lisp", ".lsp", ".pil")
-SOURCE_SUFFIXES = PYTHON_SUFFIXES + LISP_SUFFIXES
+SOURCE_SUFFIXES = PYTHON_SUFFIXES
 
 
 def is_source_reference(name: str) -> bool:
@@ -270,47 +267,6 @@ def load_python_file(path: Path, functions: Sequence[str] | None = None, spec_fi
     return programs
 
 
-# --------------------------------------------------------------------------- PicoLisp
-
-def load_lisp_file(path: Path, functions: Sequence[str] | None = None, spec_file: str | Path | None = None,
-                   taken: set[str] | None = None, max_steps: int = 5_000) -> list[ProgramBase]:
-    from mltest.programs.picolisp.adapter import LispModule, PicoLispAdapter
-    from mltest.programs.picolisp.analysis import analyse_definition, lisp_calls
-
-    taken = taken if taken is not None else set()
-    module = LispModule(path)
-    for warning in module.warnings:
-        log.warning("%s: %s", path.name, warning)
-    overrides = _spec_overrides(path, spec_file)
-    programs: list[ProgramBase] = []
-    all_facts = {name: analyse_definition(d) for name, d in module.definitions.items()}
-    names = set(module.definitions)
-    propagate_call_facts(all_facts, {name: lisp_calls(d, names) for name, d in module.definitions.items()})
-    for name, definition in module.definitions.items():
-        if functions and name not in functions:
-            continue
-        params = definition[2]
-        if not isinstance(params, list) or not params:
-            log.info("skipping %s:%s (no parameter list)", path.name, name)
-            continue
-        facts = all_facts[name]
-        settings = overrides.get(name, {})
-        func = _lisp_callable_placeholder(name)
-        spec = ProgramSpec(
-            name=_unique(name, taken, path.stem), func=func, params=build_params(facts, settings.get("params")),
-            description=settings.get("description") or f"PicoLisp function {name} from {path.name}",
-            metadata={"path": str(path.resolve()), "func_name": name, "facts": facts}, language="picolisp")
-        programs.append(PicoLispAdapter(spec, module, definition, max_steps=max_steps))
-    return programs
-
-
-def _lisp_callable_placeholder(name: str) -> Callable[..., Any]:
-    def call(*args: Any) -> Any:
-        raise RuntimeError("use the PicoLisp adapter to run this function")
-    call.__name__ = name
-    return call
-
-
 # --------------------------------------------------------------------------- entry points
 
 def iter_source_files(path: Path) -> Iterable[Path]:
@@ -340,8 +296,7 @@ def load_programs(sources: Iterable[str], functions: Sequence[str] | None = None
             if file.suffix.lower() in DOCUMENT_SUFFIXES:
                 programs.extend(load_document(file, wanted, spec_file, taken, max_steps))
                 continue
-            loader = load_lisp_file if file.suffix.lower() in LISP_SUFFIXES else load_python_file
-            found = loader(file, wanted, spec_file, taken, max_steps)
+            found = load_python_file(file, wanted, spec_file, taken, max_steps)
             if not found:
                 log.warning("no testable functions found in %s", file)
             programs.extend(found)
@@ -360,9 +315,8 @@ def load_document(document: Path, functions: Sequence[str] | None = None, spec_f
     programs: list[ProgramBase] = []
     stem = document.stem
     for extracted in report.programs:
-        loader = load_lisp_file if extracted.language == "picolisp" else load_python_file
         local_taken = taken if taken is not None else set()
-        for program in loader(extracted.path, functions, spec_file or document.with_suffix(".spec.json"),
+        for program in load_python_file(extracted.path, functions, spec_file or document.with_suffix(".spec.json"),
                               local_taken, max_steps):
             spec = program.spec
             name = spec.name
@@ -385,11 +339,6 @@ def load_document(document: Path, functions: Sequence[str] | None = None, spec_f
 def load_callable(path: str, name: str) -> Callable[..., Any]:
     """A plain callable for ``name`` in ``path``: used by the generated pytest files."""
     file = Path(path)
-    if file.suffix.lower() in LISP_SUFFIXES:
-        programs = load_lisp_file(file, [name])
-        if not programs:
-            raise LookupError(f"{name} not found in {path}")
-        return programs[0].call
     func = getattr(_import_file(file), name)
 
     def call(*args: Any) -> Any:

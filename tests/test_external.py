@@ -1,4 +1,4 @@
-"""External programs: spec inference, equivalence classes, mined oracles, PicoLisp, metrics."""
+"""External programs: spec inference, equivalence classes, mined oracles, metrics."""
 import random
 from pathlib import Path
 
@@ -12,43 +12,12 @@ from mltest.programs.catalog import DAYS_IN_MONTH, BoolParam, FloatParam, IntPar
 from mltest.programs.external import load_callable, load_programs
 from mltest.programs.invariants import ClassRule, Raised, infer_relations, mine_rules
 from mltest.programs.metrics import program_metrics
-from mltest.programs.picolisp.interpreter import Interpreter
-from mltest.programs.picolisp.reader import read_all, to_text
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
 
 def by_name(programs):
     return {p.spec.call_name: p for p in programs}
-
-
-def lisp(code: str, expr: str, max_steps: int = 10_000):
-    interpreter = Interpreter(max_steps=max_steps)
-    interpreter.load_text(code)
-    return to_text(interpreter.eval(read_all(expr)[0]))
-
-
-# --------------------------------------------------------------------------- PicoLisp interpreter
-
-@pytest.mark.parametrize("expr, expected", [
-    ("(/ -7 2)", "-3"), ("(% -7 2)", "-1"), ("(+ 1 NIL)", "NIL"), ("(if 0 'yes 'no)", "yes"),
-    ("(member 6 (4 6 9 11))", "(6 9 11)"), ("(mapcar '((X) (* X X)) (1 2 3))", "(1 4 9)"),
-    ("(let (A 1 B (+ A 1)) (list A B))", "(1 2)"), ("(make (for (I 1 (<= I 3) (inc I)) (link I)))", "(1 2 3)"),
-    ("(let S 0 (for X (1 2 3) (inc 'S X)) S)", "6"), ("(let S 0 (for N 4 (inc 'S N)) S)", "10"),
-    ("(let N 0 (loop (inc 'N) (T (> N 4) N)))", "5"), ("(case 3 (1 'one) ((2 3) 'few) (T 'many))", "few"),
-    ("(pack (reverse (chop \"abc\")))", '"cba"'), ("(sort (3 1 2))", "(1 2 3)"), ("(= (1 2) (1 2))", "T"),
-    ("(cnt '((X) (gt0 X)) (-1 2 3))", "2"), ("(catch 'done (throw 'done 42))", "42"),
-])
-def test_picolisp_semantics(expr, expected):
-    assert lisp("", expr) == expected
-
-
-def test_picolisp_recursion_and_step_limit():
-    code = "(de fib (N) (if (< N 2) N (+ (fib (- N 1)) (fib (- N 2)))))  (de spin (N) (loop (inc 'N)))"
-    assert lisp(code, "(fib 10)") == "55"
-    from mltest.programs.picolisp.interpreter import StepLimitExceeded
-    with pytest.raises(StepLimitExceeded):
-        lisp(code, "(spin 0)", max_steps=500)
 
 
 # --------------------------------------------------------------------------- loading and inference
@@ -84,26 +53,12 @@ def test_script_is_wrapped_into_a_function():
     assert program.run((0,)).output is None  # printed nothing, returned nothing
 
 
-def test_picolisp_programs_load_with_facts_and_interprocedural_merge():
-    programs = by_name(load_programs([str(EXAMPLES / "picolisp")]))
-    days = programs["days-in-month"]
-    year, month = days.params
-    assert {1, 2, 4, 6, 9, 11, 12} <= days.facts.param("Month").boundaries
-    assert days.facts.param("Year").moduli == {4, 100, 400}  # from the helper leap-year?
-    assert isinstance(programs["palindrome?"].params[0], StrParam)
-    assert isinstance(programs["isort"].params[0], ListParam)
-    assert days.run((2000, 2)).output == 29 and days.run((1900, 2)).output == 28
-    assert programs["grade"].run((95,)).output == "A"
-
-
-def test_picolisp_coverage_and_mutation():
-    program = by_name(load_programs([str(EXAMPLES / "picolisp" / "classify.l")]))["triangle"]
-    suite = [program.run(x) for x in [(0, 1, 1), (1, 1, 5), (3, 3, 3), (3, 3, 4), (3, 4, 5)]]
-    assert [r.output for r in suite] == ["invalid", "invalid", "equilateral", "isosceles", "scalene"]
+def test_python_coverage_and_mutation():
+    program = by_name(load_programs([str(EXAMPLES / "python" / "grading.py")]))["grade"]
+    suite = [program.run((x,)) for x in (-5, 0, 59, 60, 69, 70, 79, 80, 90, 100, 101)]
     assert program.line_coverage(suite) == 1.0
     assert program.branch_coverage(suite) == 1.0
     assert program.branch_coverage(suite[:1]) < 1.0
-    assert 0 < program.boundary_coverage(suite) < 1.0
     mutants = program.mutants()
     assert len(mutants) > 10
     killed = sum(any(m.run(r.inputs).signature() != r.signature() for r in suite) for _, m in mutants)
@@ -144,22 +99,21 @@ def test_mined_rules_hold_on_the_reference_and_include_class_rules():
 
 
 def test_inferred_metamorphic_relations():
-    gcd = by_name(load_programs([str(EXAMPLES / "picolisp" / "math.l")]))["gcd"]
+    gcd = by_name(load_programs([str(EXAMPLES / "benchmark" / "python" / "numeric_edge_cases.py")]))["gcd"]
     rng = random.Random(0)
     relations = {r.name for r in infer_relations(gcd, [gcd.spec.sample_inputs(rng) for _ in range(40)])}
-    assert "swap_A_B -> same output" in relations
-    assert "negate_A -> same output" in relations
+    assert "swap_a_b -> same output" in relations
+    assert "negate_a -> same output" in relations
 
 
 # --------------------------------------------------------------------------- generated tests and metrics
 
 def test_load_callable_matches_adapter_output():
-    assert load_callable(str(EXAMPLES / "picolisp" / "math.l"), "fizzbuzz")(15) == "FizzBuzz"
     assert load_callable(str(EXAMPLES / "python" / "grading.py"), "grade")(85) == "B"
 
 
-def test_code_metrics_for_both_languages():
-    for path in (EXAMPLES / "python" / "grading.py", EXAMPLES / "picolisp" / "classify.l"):
+def test_code_metrics():
+    for path in (EXAMPLES / "python" / "grading.py", EXAMPLES / "python" / "text_and_lists.py"):
         for program in load_programs([str(path)]):
             metrics = program_metrics(program)
             assert metrics["v(g)"] >= 1 and metrics["loc"] >= 1 and metrics["total_Op"] > 0
@@ -168,7 +122,7 @@ def test_code_metrics_for_both_languages():
 # --------------------------------------------------------------------------- end to end
 
 def test_pipeline_on_external_sources(config):
-    sources = [str(EXAMPLES / "picolisp" / "classify.l"), str(EXAMPLES / "python" / "text_and_lists.py")]
+    sources = [str(EXAMPLES / "python" / "grading.py"), str(EXAMPLES / "python" / "text_and_lists.py")]
     config.update({
         "test_generation": {"programs": sources, "functions": ["grade", "is_palindrome"], "budget": 40},
         "test_oracle": {"programs": sources, "functions": ["grade", "is_palindrome"], "n_inputs": 30},
@@ -185,3 +139,58 @@ def test_pipeline_on_external_sources(config):
     tests_dir = config.run_dir / "test_generation" / "generated_tests"
     assert (tests_dir / "test_grade_equivalence.py").exists()
     assert (config.run_dir / "defect_prediction" / "external_code_predictions.csv").exists()
+
+
+# --------------------------------------------------------------------------- benchmark and type coverage
+
+@pytest.mark.parametrize("category", ["pure_deterministic", "data_structures", "numeric_edge_cases", "string_parsing"])
+def test_benchmark_category_loads_without_a_spec(category):
+    programs = load_programs([str(EXAMPLES / "benchmark" / "python" / f"{category}.py")])
+    assert len(programs) == 7
+    for program in programs:
+        assert program.params and program.partition.classes          # every function gets a domain and classes
+        assert program.run(program.spec.sample_inputs(random.Random(0))) is not None
+
+
+@pytest.mark.parametrize("score, expected", [
+    (-1, "invalid"), (0, "F"), (59, "F"), (60, "D"), (70, "C"), (80, "B"), (90, "A"), (101, "invalid"),
+])
+def test_load_callable_on_every_grade_boundary(score, expected):
+    assert load_callable(str(EXAMPLES / "python" / "grading.py"), "grade")(score) == expected
+
+
+@pytest.mark.parametrize("source, kind, expected_class", [
+    ("def f(n):\n    if n > 10:\n        return 1\n    return 0\n", IntParam, "n = 10"),
+    ("def f(s):\n    return s.lower()\n", StrParam, "s: empty"),
+    ("def f(xs):\n    return len(xs)\n", ListParam, "xs: empty"),
+    ("def f(flag):\n    if flag:\n        return 1\n    return 0\n", BoolParam, None),
+])
+def test_type_and_classes_inferred_from_usage(tmp_path, source, kind, expected_class):
+    file = tmp_path / "subject.py"
+    file.write_text(source)
+    (program,) = load_programs([str(file)])
+    assert isinstance(program.params[0], kind)
+    ids = {c.id for c in program.partition.classes}
+    assert len(ids) >= 2
+    if expected_class:
+        assert expected_class in ids
+
+
+def test_defect_metrics_rank_branchy_code_above_straight_code():
+    programs = by_name(load_programs([str(EXAMPLES / "python" / "grading.py"),
+                                      str(EXAMPLES / "python" / "text_and_lists.py")]))
+    assert program_metrics(programs["grade"])["v(g)"] > program_metrics(programs["is_palindrome"])["v(g)"]
+
+
+def test_every_python_mutant_is_a_distinct_change():
+    program = by_name(load_programs([str(EXAMPLES / "python" / "grading.py")]))["grade"]
+    changes = [change for change, _ in program.mutants()]
+    assert len(changes) > 10 and len(set(changes)) == len(changes)
+
+
+def test_spec_file_overrides_inferred_range(tmp_path):
+    file = tmp_path / "calc.py"
+    file.write_text("def half(n):\n    return n // 2\n")
+    (tmp_path / "calc.spec.json").write_text('{"half": {"params": {"n": {"type": "int", "low": 5, "high": 9}}}}')
+    (program,) = load_programs([str(file)])
+    assert (program.params[0].low, program.params[0].high) == (5, 9)

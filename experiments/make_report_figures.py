@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "report" / "figures"
+OUT = ROOT / "experiments" / "figures"
 S1, S2, S3 = "#2a78d6", "#eb6834", "#1baf7a"      # categorical slots 1-3 (validated all-pairs)
 INK, MUTED, GRID = "#1f1f1e", "#5f5e58", "#e4e3de"
 BOX, BOX_HI = "#f1f0ec", "#cfe3fb"
@@ -180,7 +180,7 @@ def pattern_diagram(path: Path) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    rows = json.loads((ROOT / "report" / "benchmark_results.json").read_text())["functions"]
+    rows = json.loads((ROOT / "experiments" / "data" / "benchmark_results.json").read_text())["functions"]
     pattern_diagram(OUT / "fig_patterns.png")
     builtin_chart(OUT / "fig_builtin_strategies.png")
     benchmark_dot_chart(rows, OUT / "fig_benchmark_strategies.png")

@@ -133,7 +133,7 @@ class _NoInput(io.StringIO):
 
 
 class ProgramBase:
-    """What every program adapter (Python, PicoLisp ...) shares: spec, facts, partitions, coverage helpers."""
+    """What every program adapter (Python, ...) shares: spec, facts, partitions, coverage helpers."""
 
     spec: ProgramSpec
     version: str

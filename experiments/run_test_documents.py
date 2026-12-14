@@ -1,4 +1,4 @@
-"""Runs the framework on the Python code of each test document and writes report/test_documents.json.
+"""Runs the framework on the Python code of each test document and writes experiments/data/test_documents.json.
 
     python experiments/run_test_documents.py
 """
@@ -53,7 +53,7 @@ def main() -> None:
                               for _, r in o.iterrows()} if "oracle" in o else {}
         rows.append(row)
         print(doc.name, row.get("python_programs"), row.get("strategies", {}).get("equivalence"), flush=True)
-    (ROOT / "report" / "test_documents.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    (ROOT / "experiments" / "data" / "test_documents.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "report" / "figures"
+OUT = ROOT / "experiments" / "figures"
 SUCCESS, FAILED = "#2a78d6", "#eb6834"          # categorical slots 1 and 2 (validated: CVD dE 24.7)
 INK, MUTED, GRID, SURFACE = "#1f1f1e", "#5f5e58", "#e4e3de", "#fcfcfb"
 plt.rcParams.update({"font.family": "Times New Roman", "font.size": 8, "axes.edgecolor": MUTED,
@@ -58,7 +58,7 @@ def strategy_chart(rows: list[dict], path: Path) -> None:
     names = {"random": "Random", "equivalence": "Equivalence\nclass (ECP)", "search": "Search", "ml": "ML-guided"}
     fig, ax = plt.subplots(figsize=(3.4, 2.2), dpi=300)
     width = 0.36
-    for k, (language, color, label) in enumerate((("python", SUCCESS, "Python"), ("picolisp", FAILED, "PicoLisp"))):
+    for k, (language, color, label) in enumerate((("python", SUCCESS, "Python"),)):
         fs = [r for r in rows if r["language"] == language and r["mutants"]]
         scores = [mean(r["strategies"][s]["mutation_score"] for r in fs) for s in strategies]
         tests = [mean(r["strategies"][s]["tests"] for r in fs) for s in strategies]
@@ -156,7 +156,7 @@ def strategy_chart_python(rows: list[dict], path: Path) -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    data = json.loads((ROOT / "report" / "benchmark_results.json").read_text(encoding="utf-8"))
+    data = json.loads((ROOT / "experiments" / "data" / "benchmark_results.json").read_text(encoding="utf-8"))
     rows = data["functions"]
     pipeline_figure(OUT / "fig1_pipeline.png")
     category_chart(rows, "python", "Python: generated test suites per category", OUT / "fig_python.png")

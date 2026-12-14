@@ -1,4 +1,4 @@
-"""Testing engine for Java, C, C++ and Prolog functions: the same ideas as the main framework.
+"""Testing engine for Java, C and C++ functions: the same ideas as the main framework.
 
   equivalence classes   from parameter types and the constants the code compares against
   understanding         one input per class, run, described in plain words
@@ -41,7 +41,7 @@ def _literals(func: Func, pname: str) -> list[int]:
 
 
 def recursive(func: Func) -> bool:
-    body = func.body if func.language != "prolog" else func.text.split(":-", 1)[-1]
+    body = func.body
     return re.search(r"\b" + re.escape(func.name) + r"\s*\(", body) is not None
 
 
@@ -151,12 +151,8 @@ def _fix_sizes(func: Func, values: list) -> tuple:
 # ============================================================================ mutants
 C_OPS = {"+": ["-"], "-": ["+"], "*": ["/", "+"], "/": ["*"], "%": ["/"], "<": ["<=", ">"], "<=": ["<", ">"],
          ">": [">=", "<"], ">=": [">", "<"], "==": ["!="], "!=": ["=="], "&&": ["||"], "||": ["&&"]}
-PL_OPS = {"+": ["-"], "-": ["+"], "*": ["+"], "<": ["=<"], "=<": ["<"], ">": [">="], ">=": [">"],
-          "=:=": ["=\\="], "=\\=": ["=:="], "//": ["/"], "/": ["*"], "mod": ["//"]}
 C_TOKEN = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'|"
                      r"\+\+|--|\+=|-=|\*=|/=|->|<<|>>|::|&&|\|\||<=|>=|==|!=|[-+*/%<>]|\b\d+\b|[A-Za-z_]\w*|.", re.S)
-PL_TOKEN = re.compile(r"%[^\n]*|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|=:=|=\\=|=<|>=|//|:-|\bmod\b|[-+*/<>]|\b\d+\b|"
-                      r"[A-Za-z_]\w*|.", re.S)
 
 
 @dataclass
@@ -169,9 +165,8 @@ class Mutant:
 def mutants(func: Func, limit: int = 24) -> list[Mutant]:
     text = func.text
     start_line = func.line
-    prolog = func.language == "prolog"
-    ops, tok_re = (PL_OPS, PL_TOKEN) if prolog else (C_OPS, C_TOKEN)
-    body_offset = 0 if prolog else func.body_start - func.start
+    ops, tok_re = C_OPS, C_TOKEN
+    body_offset = func.body_start - func.start
     sites = []
     prev = ""
     for m in tok_re.finditer(text):
@@ -183,7 +178,7 @@ def mutants(func: Func, limit: int = 24) -> list[Mutant]:
         if t in ops and not (t in "+-" and prev in ("(", ",", "=", "return", "is", "[", "", "<", ">", "*", "/", "?", ":")):
             for alt in ops[t]:
                 sites.append((m.start(), m.end(), t, alt))
-        elif re.fullmatch(r"\d+", t) and not (prolog and prev in ("(", ",") and False):
+        elif re.fullmatch(r"\d+", t):
             sites.append((m.start(), m.end(), t, str(int(t) + 1)))
             if t != "0":
                 sites.append((m.start(), m.end(), t, str(int(t) - 1)))
@@ -303,10 +298,7 @@ def analyse(func: Func, workdir: Path, n_random: int = 100, seed: int = SEED) ->
     rep = FunctionReport(func)
     rng = random.Random(seed)
     cls_list = classes(func)
-    interpreted = func.language == "prolog"            # slower: fewer extra inputs
-    n_pool, n_meta = (30, 20) if interpreted else (120, 60)
-    if interpreted:
-        n_random = min(n_random, 50)
+    n_pool, n_meta = 120, 60
     # ---------------- the input pool: one per class (understanding), class tests, random tests, ML pool
     understand = [make_case(func, rng, c) for c in cls_list]
     ecp = list(understand) + [make_case(func, rng, c) for c in cls_list if "boundary" in c.description]
@@ -533,17 +525,12 @@ def _rule_ok(rule, v) -> bool:
 def code_metrics(func: Func) -> dict:
     text = func.text
     lines = text.splitlines()
-    comment = "%" if func.language == "prolog" else "//"
+    comment = "//"
     code_lines = [l for l in lines if l.strip() and not l.strip().startswith((comment, "/*", "*"))]
-    if func.language == "prolog":
-        decisions = len(re.findall(r"->|;|\\\+", text)) + max(0, text.count(":-") - 1) + \
-            len(re.findall(r"=<|>=|<|>|=:=|=\\=", text)) // 2
-        tokens = re.findall(r"[A-Za-z_]\w*|\d+|=:=|=\\=|=<|>=|:-|[-+*/<>=,;!]", text)
-    else:
-        decisions = len(re.findall(r"\b(if|for|while|case|catch)\b|&&|\|\||\?", text))
-        tokens = re.findall(r"[A-Za-z_]\w*|\d+(?:\.\d+)?|\"(?:[^\"\\]|\\.)*\"|&&|\|\||[<>=!]=|\+\+|--|[-+*/%<>=!&|^~?:;,(){}\[\]]", text)
+    decisions = len(re.findall(r"\b(if|for|while|case|catch)\b|&&|\|\||\?", text))
+    tokens = re.findall(r"[A-Za-z_]\w*|\d+(?:\.\d+)?|\"(?:[^\"\\]|\\.)*\"|&&|\|\||[<>=!]=|\+\+|--|[-+*/%<>=!&|^~?:;,(){}\[\]]", text)
     keywords = {"if", "else", "for", "while", "return", "switch", "case", "break", "continue", "new", "do",
-                "is", "mod", "static", "public", "private", "int", "double", "float", "char", "long", "void", "bool",
+                "static", "public", "private", "int", "double", "float", "char", "long", "void", "bool",
                 "boolean", "String", "const", "unsigned", "string", "vector", "std"}
     operators = [t for t in tokens if not re.fullmatch(r"[A-Za-z_]\w*|\d+(?:\.\d+)?|\".*\"", t) or t in keywords]
     operands = [t for t in tokens if t not in operators]

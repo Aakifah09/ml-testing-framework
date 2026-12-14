@@ -6,8 +6,6 @@ Each language has a deliberate bug that the tool should find:
   Java     average(int[])       divides by zero on an empty array          (ArithmeticException)
   C        percentage(a, b)     divides by zero when maximum is 0
   C++      largest(vector)      reads v[0] of an empty vector
-  Prolog   avg(List, A)         divides by zero on an empty list
-  Lisp     (defun safe-max ...) Common Lisp, translated to PicoLisp; correct
   Python   first_word(s)        correct (control)
 """
 from __future__ import annotations
@@ -68,34 +66,19 @@ bool is_palindrome(const string& s) {
     return true;
 }"""
 
-PROLOG = """% average of a list, and factorial
-avg(L, A) :- sum_list(L, S), length(L, N), A is S / N.
-
-fact(0, 1) :- !.
-fact(N, F) :- N > 0, N1 is N - 1, fact(N1, F1), F is N * F1."""
-
-LISP = """(defun safe-max (a b)
-  (if (> a b) a b))
-
-(defun sign (x)
-  (cond ((> x 0) 1)
-        ((< x 0) -1)
-        (t 0)))"""
-
 PYTHON = """def first_word(sentence):
     words = sentence.split(" ")
     return words[0].strip()"""
 
 SECTIONS = [("1. Java: marks", JAVA), ("2. C: percentages and counting", C), ("3. C++: largest and palindromes", CPP),
-            ("4. Prolog: average and factorial", PROLOG), ("5. Common Lisp: maximum and sign", LISP),
-            ("6. Python: first word", PYTHON)]
+            ("4. Python: first word", PYTHON)]
 
 
 def write_docx(path: Path) -> None:
     import docx
     from docx.shared import Pt
     d = docx.Document()
-    d.add_heading("Programming Lab: Answers in Six Languages", 0)
+    d.add_heading("Programming Lab: Answers in Four Languages", 0)
     d.add_paragraph("Each answer below contains the code exactly as submitted.")
     for title, code in SECTIONS:
         d.add_heading(title, 2)
@@ -114,7 +97,7 @@ def write_pdf(path: Path) -> None:
     from reportlab.platypus import Paragraph, Preformatted, SimpleDocTemplate, Spacer
     styles = getSampleStyleSheet()
     code = ParagraphStyle("code", fontName="Courier", fontSize=8.5, leading=11)
-    story = [Paragraph("Programming Lab: Answers in Six Languages", styles["Title"])]
+    story = [Paragraph("Programming Lab: Answers in Four Languages", styles["Title"])]
     for title, text in SECTIONS:
         story += [Paragraph(title, styles["Heading2"]), Paragraph("The function is described in the lab sheet.",
                                                                   styles["Normal"]),
@@ -128,8 +111,8 @@ def main(out: Path) -> None:
     write_pdf(out / "multilang_lab.pdf")
     src = out / "source_files"
     src.mkdir(exist_ok=True)
-    for name, code in (("Marks.java", JAVA), ("calc.c", C), ("vectors.cpp", CPP), ("lists.pl", PROLOG),
-                       ("maths.lisp", LISP), ("words.py", PYTHON)):
+    for name, code in (("Marks.java", JAVA), ("calc.c", C), ("vectors.cpp", CPP),
+                       ("words.py", PYTHON)):
         (src / name).write_text(code + "\n", encoding="utf-8")
     print("wrote", out)
 

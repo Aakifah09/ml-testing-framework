@@ -126,7 +126,7 @@ def generate_mutants(func: Callable[..., Any]) -> list[Mutant]:
 
 
 def mutant_adapters(program) -> list[tuple[Mutant, ProgramAdapter]]:
-    """Works for every adapter type (Python, PicoLisp ...): each knows how to mutate its own language."""
+    """Works for every adapter type (Python, ...): each knows how to mutate its own language."""
     return program.mutants()
 
 

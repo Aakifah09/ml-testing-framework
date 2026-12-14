@@ -1,4 +1,4 @@
-"""Static code metrics (NASA MDP / PROMISE style) for any Python function or PicoLisp definition.
+"""Static code metrics (NASA MDP / PROMISE style) for any Python function.
 
 The defect-prediction models are trained on datasets whose columns are McCabe
 and Halstead metrics (``loc``, ``v(g)``, ``ev(g)``, ``iv(g)``, ``n``, ``v``, ``l``,
@@ -91,48 +91,6 @@ def python_metrics(source: str) -> dict[str, float]:
     return metrics
 
 
-def lisp_metrics(definition: Any, source: str) -> dict[str, float]:
-    """Metrics of one PicoLisp ``(de ...)`` definition."""
-    from mltest.programs.picolisp.analysis import code_map
-    from mltest.programs.picolisp.reader import Quote, Symbol
-
-    code = code_map(definition)
-    boolean = sum(max(0, len(f) - 2) for f in code.forms if f[0].name in ("and", "or"))
-    v_g = 1 + len(code.decisions) + boolean
-    early_exits = sum(1 for d in code.decisions if isinstance(d, list) and d and d[0] in (None, True))
-    calls_in_decisions = sum(1 for d in code.decisions if isinstance(d, list) and len(d) > 1
-                             and isinstance(d[1], list))
-
-    operators: list[str] = []
-    operands: list[str] = []
-
-    def walk(x: Any, head: bool = False) -> None:
-        if isinstance(x, Quote):
-            operators.append("'")
-            walk(x.value)
-        elif isinstance(x, list):
-            operators.append("()")
-            for k, item in enumerate(x):
-                walk(item, head=(k == 0))
-        elif isinstance(x, Symbol):
-            (operators if head else operands).append(x.name)
-        else:
-            operands.append(repr(x))
-
-    for item in definition[3:]:
-        walk(item)
-    metrics = _line_counts(source, "#")
-    metrics.update({
-        "v(g)": float(v_g), "ev(g)": float(1 + min(v_g - 1, early_exits)), "iv(g)": float(min(v_g, 1 + calls_in_decisions)),
-        "uniq_Op": float(len(set(operators))), "uniq_Opnd": float(len(set(operands))),
-        "total_Op": float(len(operators)), "total_Opnd": float(len(operands)), "branchCount": float(2 * v_g - 1),
-    })
-    metrics.update(_halstead(len(set(operators)), len(set(operands)), len(operators), len(operands)))
-    return metrics
-
-
 def program_metrics(program: Any) -> dict[str, float]:
     """Metrics of a loaded program under test (any adapter)."""
-    if program.language == "picolisp":
-        return lisp_metrics(program.definition, program.source_code())
     return python_metrics(program.source_code())

@@ -1,5 +1,5 @@
-"""Language detection and function signatures for Java, C, C++ and Prolog (Python and PicoLisp are
-handled by the main framework; simple Common Lisp is translated to PicoLisp).
+"""Language detection and function signatures for Java, C and C++ (Python is handled by the main
+framework).
 
 A Func describes one testable function: its parameters with simple types, its return type, where it is
 in the source, and (for C arrays) which parameter carries the array length.
@@ -10,11 +10,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-LANG_NAMES = {"python": "Python", "picolisp": "PicoLisp", "java": "Java", "c": "C", "cpp": "C++",
-              "prolog": "Prolog", "commonlisp": "Common Lisp"}
-EXTENSIONS = {".py": "python", ".l": "picolisp", ".lisp": "commonlisp", ".lsp": "commonlisp", ".cl": "commonlisp",
-              ".java": "java", ".c": "c", ".h": "c", ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp", ".hpp": "cpp",
-              ".pl": "prolog", ".pro": "prolog", ".prolog": "prolog"}
+LANG_NAMES = {"python": "Python", "java": "Java", "c": "C", "cpp": "C++"}
+EXTENSIONS = {".py": "python", ".java": "java", ".c": "c", ".h": "c", ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp",
+              ".hpp": "cpp"}
 
 
 @dataclass
@@ -31,8 +29,8 @@ class Func:
     ret: str                      # a param type, or void / any
     source: str                   # the whole source text the function lives in
     start: int                    # offset of the header
-    body_start: int               # offset of the opening brace (C-like) or first clause (Prolog)
-    end: int                      # offset after the closing brace / last clause
+    body_start: int               # offset of the opening brace (C-like) or first statement
+    end: int                      # offset after the closing brace
     line: int                     # 1-based line of the header
     class_name: str | None = None
     size_params: dict[str, str] = field(default_factory=dict)    # array param -> length param (C)
@@ -53,10 +51,6 @@ class Func:
 
 # ============================================================================ detection
 def detect(code: str) -> str | None:
-    if re.search(r"^\s*\(de\s", code, re.M):
-        return "picolisp"
-    if re.search(r"^\s*\(defun\s", code, re.M | re.I):
-        return "commonlisp"
     if re.search(r"\bclass\s+\w+", code) and re.search(r"System\.out|public\s+static|String\[\]|\bstatic\s+\w+", code) \
             and "#include" not in code:
         return "java"
@@ -66,8 +60,6 @@ def detect(code: str) -> str | None:
     if "#include" in code or re.search(r"^\s*(int|void|double|float|char|long)\s+\w+\s*\([^;]*\)\s*\{", code, re.M):
         if not re.search(r"^\s*(def|import)\s", code, re.M):
             return "c"
-    if ":-" in code and re.search(r"\.\s*$", code, re.M) or re.search(r"^[a-z]\w*\([^)]*\)\s*\.\s*$", code, re.M):
-        return "prolog"
     try:
         import ast
         ast.parse(code)
@@ -267,76 +259,9 @@ def parse_java(source: str) -> list[Func]:
     return funcs
 
 
-# ============================================================================ Prolog
-def parse_prolog(source: str) -> list[Func]:
-    from mltest.programs.polyglot.prolog import Prolog, Struct, deref
-    p = Prolog()
-    p.consult(source)
-    funcs = []
-    lines = source.splitlines()
-    for (name, arity), clauses in p.db.items():
-        if arity < 1 or name in ("main",):
-            continue
-        first, last = clauses[0][2], clauses[-1][2]
-        # end of the last clause: the line that ends with '.'
-        end_line = last
-        while end_line <= len(lines) and not re.search(r"\.\s*(%.*)?$", lines[end_line - 1]):
-            end_line += 1
-        start = sum(len(l) + 1 for l in lines[:first - 1])
-        end = sum(len(l) + 1 for l in lines[:end_line])
-        clause_text = "\n".join(lines[first - 1:end_line])
-        params = []
-        list_preds = r"(?:length|sum_list|sumlist|max_list|min_list|msort|sort|reverse|last|append|nth0|nth1)"
-        for k in range(arity - 1):
-            listy = False
-            for head, body, _ in clauses:
-                a = deref(head.args[k]) if isinstance(head, Struct) else None
-                if a == "[]" or (isinstance(a, Struct) and a.name == "."):
-                    listy = True
-                var = getattr(a, "name", None)
-                if not var or var == "_":
-                    continue
-                # the head variable is used as a list in the same clause
-                for cl in re.split(r"\.\s*(?:\n|$)", clause_text):
-                    head_vars = re.match(rf"\s*{re.escape(name)}\s*\(([^)]*)\)", cl)
-                    if not head_vars or var not in [v.strip() for v in head_vars.group(1).split(",")]:
-                        continue
-                    if re.search(rf"\b{list_preds}\(\s*{var}\b|\bmember\([^,()]*,\s*{var}\b", cl):
-                        listy = True
-            names = [getattr(deref(h.args[k]), "name", None) for h, _, _ in clauses if isinstance(h, Struct)]
-            names = [n for n in names if n and n != "_" and not n.startswith("_")]
-            label = max(set(names), key=names.count) if names else f"Arg{k + 1}"
-            params.append(Param(label, "int[]" if listy else "int"))
-        funcs.append(Func("prolog", name, params, "any", source, start, start, end, first))
-    return funcs
-
-
-# ============================================================================ Common Lisp -> PicoLisp
-def commonlisp_to_picolisp(code: str) -> str:
-    """Translate simple Common Lisp (defun, cond with t, mod, zerop, 1+ ...) to PicoLisp."""
-    out = re.sub(r"\(defun\s", "(de ", code, flags=re.I)
-    out = re.sub(r"#'", "'", out)
-    for a, b in ((r"\(mod\s", "(% "), (r"\(rem\s", "(% "), (r"\(zerop\s", "(=0 "), (r"\(1\+\s", "(inc "),
-                 (r"\(1-\s", "(dec "), (r"\(null\s", "(not "), (r"\(plusp\s", "(gt0 "), (r"\(minusp\s", "(lt0 "),
-                 (r"\(evenp\s", "(not (bit? 1 "), (r"\(eql\s", "(= "), (r"\(equal\s", "(= "), (r"\(eq\s", "(== "),
-                 (r"\(format t ", "(prin "), (r"\(print\s", "(println ")):
-        out = re.sub(a, b, out, flags=re.I)
-    out = re.sub(r"\(evenp\s([^()]+)\)", r"(not (bit? 1 \1))", out)
-    out = re.sub(r"(?<=[\s(])t(?=[\s)])", "T", out)
-    out = re.sub(r"(?<=[\s(])nil(?=[\s)])", "NIL", out, flags=re.I)
-    # (let ((a 1) (b 2)) ...) -> (let (a 1 b 2) ...)
-    def let_fix(m):
-        pairs = re.findall(r"\(\s*([^\s()]+)\s+([^()]+|\([^()]*\))\s*\)", m.group(1))
-        return "(let (" + " ".join(f"{a} {b}" for a, b in pairs) + ")"
-    out = re.sub(r"\(let\*?\s*\(((?:\s*\([^()]*(?:\([^()]*\))?[^()]*\))+)\s*\)", let_fix, out)
-    return out
-
-
 def parse(source: str, language: str) -> list[Func]:
     if language in ("c", "cpp"):
         return parse_c(source, language)
     if language == "java":
         return parse_java(source)
-    if language == "prolog":
-        return parse_prolog(source)
     return []

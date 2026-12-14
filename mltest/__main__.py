@@ -23,7 +23,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--seed", type=int)
     parser.add_argument("--output", help="results folder (a run_<timestamp> subfolder is created)")
     parser.add_argument("--source", "-s", action="append",
-                        help="external code to test: a .py / .l (PicoLisp) file, a document with code in it "
+                        help="external code to test: a .py file, a document with code in it "
                              "(.pdf, .docx, .txt, .md, .ipynb, .html), a folder, or file.py::function "
                              "(repeatable); replaces the built-in programs")
     parser.add_argument("--extract", action="store_true",

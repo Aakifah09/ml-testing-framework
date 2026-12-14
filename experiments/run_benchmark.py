@@ -1,4 +1,4 @@
-"""Cross-language benchmark used in the report: 4 categories x 7 functions, in Python and in PicoLisp.
+"""Cross-language benchmark used in the report: 4 categories x 7 functions, in Python.
 
 A function counts as a SUCCESS when, with no specification written:
   1. it was loaded and its input domain inferred automatically,
@@ -7,7 +7,7 @@ A function counts as a SUCCESS when, with no specification written:
   4. that suite kills at least 80% of the mutants (mutation score >= 0.8); a function whose code
      has no mutable operator (0 mutants) has no mutation score, so this criterion does not apply.
 
-    python experiments/run_benchmark.py            -> report/benchmark_results.json
+    python experiments/run_benchmark.py            -> experiments/data/benchmark_results.json
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ CATEGORIES = {
     "numeric_edge_cases": "Numeric / Edge-Cases",
     "string_parsing": "String Parsing",
 }
-LANGUAGES = {"python": ".py", "picolisp": ".l"}
+LANGUAGES = {"python": ".py"}
 HELPERS = {"insert-sorted"}          # helper functions, not benchmark subjects
 SUCCESS_STRATEGY = "equivalence"
 
@@ -45,7 +45,7 @@ def regression_tests_pass(program, results) -> bool:
         return False
 
 
-def main(seed: int = 42, out: Path = ROOT / "report" / "benchmark_results.json") -> None:
+def main(seed: int = 42, out: Path = ROOT / "experiments" / "data" / "benchmark_results.json") -> None:
     rows = []
     oracle_rows = []
     for language, suffix in LANGUAGES.items():

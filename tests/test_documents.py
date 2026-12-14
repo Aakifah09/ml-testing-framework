@@ -31,7 +31,7 @@ def names(programs):
 def test_pdf_code_with_indentation_headers_and_c_skipped(samples, tmp_path):
     report = extract_programs(samples / "lab_manual.pdf", tmp_path)
     languages = [p.language for p in report.programs]
-    assert languages.count("python") == 3 and languages.count("picolisp") == 1
+    assert languages == ["python"] * 3
     joined = "\n".join(p.code for p in report.programs)
     assert "Lab Manual" not in joined and "Page 1" not in joined       # header/footer removed
     assert "    if n > 0:\n        return \"positive\"" in joined         # indentation rebuilt from x positions
@@ -42,11 +42,9 @@ def test_pdf_code_with_indentation_headers_and_c_skipped(samples, tmp_path):
 def test_programs_from_a_pdf_run_correctly(samples, tmp_path, monkeypatch):
     monkeypatch.setattr("mltest.programs.external.extraction_folder", lambda: tmp_path)
     programs = names(load_programs([str(samples / "lab_manual.pdf")]))
-    assert {"classify", "larger", "factorial", "is_prime", "gcd", "sum-list"} <= set(programs)
+    assert {"classify", "larger", "factorial", "is_prime"} <= set(programs)
     assert programs["classify"].run((-3,)).output == "negative"
     assert programs["is_prime"].run((13,)).output is True
-    assert programs["gcd"].run((12, 18)).output == 6
-    assert programs["sum-list"].run(([1, 2, 3],)).output == 6
     script = next(p for p in programs.values() if p.spec.metadata.get("script"))
     assert script.name == "lab_manual_p3_script"
     assert script.run((1000.0, 5.0, 2)).output == "Interest 100.0\n"
@@ -64,7 +62,7 @@ def test_docx_paragraphs_tables_tabs_and_smart_quotes(samples, tmp_path, monkeyp
 
 def test_markdown_fences_and_unsupported_languages(samples, tmp_path):
     report = extract_programs(samples / "notes.md", tmp_path)
-    assert sorted(p.language for p in report.programs) == ["picolisp", "python"]
+    assert sorted(p.language for p in report.programs) == ["python"]
     assert any("java" in s for s in report.skipped)
 
 

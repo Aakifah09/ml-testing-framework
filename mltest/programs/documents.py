@@ -1,9 +1,9 @@
 """Extract program code from external documents: PDF, Word, text/Markdown, Jupyter notebooks, HTML.
 
 Lab manuals, assignments and reports often hold the code as part of a
-document. This module finds the Python and PicoLisp programs in such a
+document. This module finds the Python programs in such a
 document, repairs what the document format damaged, and saves each program as
-an ordinary ``.py`` / ``.l`` file. Those files then go through the normal
+an ordinary ``.py`` file. Those files then go through the normal
 pipeline (spec inference, equivalence classes, mutants, oracles).
 
 Repairs applied:
@@ -64,7 +64,7 @@ class Line:
 
 @dataclass
 class ExtractedProgram:
-    language: str                 # "python" or "picolisp"
+    language: str                 # "python"
     code: str
     page: int
     path: Path | None = None
@@ -411,39 +411,6 @@ def _python_blocks(lines: list[Line]) -> list[list[Line]]:
     return keep
 
 
-# --------------------------------------------------------------------------- PicoLisp
-
-def _lisp_forms(text: str) -> list[tuple[str, int, int]]:
-    """Balanced ``(de ...)`` / ``(setq ...)`` forms with their first and last line (1-based)."""
-    forms = []
-    for match in re.finditer(r"(?m)^[ \t]*\((de|setq|default)\s", text):
-        start = match.start(0) + match.group(0).index("(")
-        depth, i, in_string = 0, start, False
-        while i < len(text):
-            c = text[i]
-            if in_string:
-                if c == "\\":
-                    i += 1
-                elif c == '"':
-                    in_string = False
-            elif c == '"':
-                in_string = True
-            elif c == "#" and (i == 0 or text[i - 1] in " \t\n("):
-                end = text.find("\n", i)
-                i = len(text) if end < 0 else end
-                continue
-            elif c in "([":
-                depth += 1
-            elif c in ")]":
-                depth -= 1
-                if depth == 0:
-                    first = text.count("\n", 0, start) + 1
-                    forms.append((text[start:i + 1], first, first + text.count("\n", start, i)))
-                    break
-            i += 1
-    return forms
-
-
 # --------------------------------------------------------------------------- driver
 
 def _fenced_blocks(text: str) -> list[tuple[str, str]]:
@@ -454,8 +421,6 @@ def _fenced_blocks(text: str) -> list[tuple[str, str]]:
 def _language_of(tag: str, code: str) -> str | None:
     if tag in ("python", "py", "python3", "ipython"):
         return "python"
-    if tag in ("lisp", "picolisp", "l", "pil", "scheme", "clojure"):
-        return "picolisp"
     if tag:
         return None if tag not in ("", "text", "code") else _guess_language(code)
     return _guess_language(code)
@@ -464,8 +429,6 @@ def _language_of(tag: str, code: str) -> str | None:
 def _guess_language(code: str) -> str | None:
     if _OTHER_LANGUAGE.search(code):
         return None
-    if re.search(r"(?m)^\s*\((de|setq)\s", code):
-        return "picolisp"
     if re.search(r"(?m)^\s*(def |import |from \w+ import|print\(|\w+\s*=)", code):
         return "python"
     return None
@@ -501,7 +464,7 @@ def read_document(path: Path) -> tuple[list[Line], list[tuple[str, str]]]:
 
 
 def extract_programs(path: str | Path, out_dir: str | Path) -> ExtractionReport:
-    """Find the programs in a document and write each one to ``out_dir`` as a .py / .l file."""
+    """Find the programs in a document and write each one to ``out_dir`` as a .py file."""
     path = Path(path)
     report = ExtractionReport(path)
     lines, marked = read_document(path)
@@ -510,7 +473,6 @@ def extract_programs(path: str | Path, out_dir: str | Path) -> ExtractionReport:
         return report
 
     python_parts: list[tuple[str, int, list[str]]] = []
-    lisp_parts: list[tuple[str, int]] = []
 
     if marked:
         notebook_cells = [code for tag, code in marked if path.suffix.lower() == ".ipynb"]
@@ -532,26 +494,11 @@ def extract_programs(path: str | Path, out_dir: str | Path) -> ExtractionReport:
                         python_parts.append((repaired, k, notes))
                     else:
                         report.skipped.append(f"code block {k}: Python that does not parse")
-                elif language == "picolisp":
-                    lisp_parts += [(form, k) for form, _, _ in _lisp_forms(code)]
                 elif code.strip():
                     report.skipped.append(f"code block {k}: language not supported ({tag or 'unknown'})")
     else:
         lines = _strip_numbered_runs(_drop_page_furniture(lines))
-        text = "\n".join(line.text for line in lines)
-        # PicoLisp forms keep their layout: rebuild PDF indentation from x positions, page by page
-        lisp_text = "\n".join(text for page in dict.fromkeys(l.page for l in lines)
-                               for text in _indent_from_pdf([l for l in lines if l.page == page]))
-        pages = [line.page for line in lines]
-        lisp_lines: set[int] = set()
-        import textwrap
-        layout = lisp_text.splitlines()
-        for form, first, last in _lisp_forms(lisp_text):
-            prefix = layout[first - 1][: len(layout[first - 1]) - len(layout[first - 1].lstrip())]
-            lisp_parts.append((textwrap.dedent(prefix + form), pages[min(first, len(pages)) - 1] if pages else 1))
-            lisp_lines.update(range(first - 1, last))  # 0-based indexes into lines
-        python_lines = [line if i not in lisp_lines else Line("", line.page) for i, line in enumerate(lines)]
-        for block in _python_blocks(python_lines):
+        for block in _python_blocks(lines):
             if _OTHER_LANGUAGE.search("\n".join(l.text for l in block)):
                 continue
             repaired, notes = _repair_python(block)
@@ -562,12 +509,12 @@ def extract_programs(path: str | Path, out_dir: str | Path) -> ExtractionReport:
                 report.skipped.append(f"page {block[0].page}: code starting '{first[:40]}' does not parse as Python")
         others = sum(1 for line in lines if _OTHER_LANGUAGE.search(line.text))
         if others:
-            report.skipped.append(f"{others} line(s) of C/C++/Java/JavaScript code ignored (only Python and PicoLisp)")
+            report.skipped.append(f"{others} line(s) of C/C++/Java/JavaScript code ignored (only Python)")
 
     folder = Path(out_dir) / _safe_stem(path)
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*"):
-        if old.suffix in (".py", ".l") and old.is_file():
+        if old.suffix == ".py" and old.is_file():
             old.unlink()
     seen: set[str] = set()
     for k, (code, page, notes) in enumerate(python_parts, 1):
@@ -578,14 +525,8 @@ def extract_programs(path: str | Path, out_dir: str | Path) -> ExtractionReport:
         header = f"# Extracted by mltest from {path.name}, page {page}\n"
         file.write_text(header + code, encoding="utf-8")
         report.programs.append(ExtractedProgram("python", code, page, file, notes))
-    if lisp_parts:
-        file = folder / "programs.l"
-        file.write_text(f"# Extracted by mltest from {path.name}\n\n"
-                        + "\n\n".join(form for form, _ in lisp_parts) + "\n", encoding="utf-8")
-        report.programs.append(ExtractedProgram("picolisp", "\n\n".join(f for f, _ in lisp_parts),
-                                                lisp_parts[0][1], file))
     if not report.programs and not report.skipped:
-        report.skipped.append("no Python or PicoLisp code found")
+        report.skipped.append("no Python code found")
     return report
 
 
